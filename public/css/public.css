@@ -1,0 +1,42 @@
+/* public pages: landing, register, log-in, OTP, forgot password, privacy notice, error pages */
+
+/* fills the space between header and footer */
+.page-center {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+}
+
+/* single centered card (OTP, forgot password, change password, errors) */
+.center-card {
+    width: 100%;
+    max-width: 460px;
+    padding: 2rem;
+    background: var(--white);
+    border: 1px solid var(--light-gray);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+.error-card {
+    text-align: center;
+}
+
+.error-code {
+    margin: 0;
+    color: var(--primary);
+    font-size: 3.5rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.error-card h1 {
+    margin: 0.75rem 0 0.5rem;
+    font-size: 1.5rem;
+}
+
+.error-card p {
+    color: var(--muted);
+}

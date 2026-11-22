@@ -1,3 +1,20 @@
 <?php
-// temp page to test the virtual host, replaced in step 3
-echo 'ElecVote is running. PHP ' . PHP_VERSION;
+// front controller: every request comes through here
+
+define('ROOT_PATH', dirname(__DIR__));
+
+// buffer the output so an error page can replace a half-built page
+ob_start();
+
+require ROOT_PATH . '/php/core/logger.php';
+require ROOT_PATH . '/php/core/database.php';
+require ROOT_PATH . '/php/core/security-headers.php';
+require ROOT_PATH . '/php/core/session.php';
+require ROOT_PATH . '/php/core/csrf.php';
+require ROOT_PATH . '/php/core/router.php';
+
+register_error_handlers();
+date_default_timezone_set(config('timezone', 'Asia/Manila'));
+send_security_headers();
+start_secure_session();
+dispatch();

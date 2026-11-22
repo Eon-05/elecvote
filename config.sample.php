@@ -20,4 +20,5 @@ return [
     // 64 hex characters, used to encrypt the contact number
     'encryption_key' => 'put-64-hex-characters-here',
     'timezone'       => 'Asia/Manila',
+    'owner_name' => 'Leojnn Sabayle',
 ];
