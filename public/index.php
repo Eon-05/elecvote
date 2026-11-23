@@ -12,6 +12,10 @@ require ROOT_PATH . '/php/core/security-headers.php';
 require ROOT_PATH . '/php/core/session.php';
 require ROOT_PATH . '/php/core/csrf.php';
 require ROOT_PATH . '/php/core/router.php';
+require ROOT_PATH . '/php/core/validation.php';
+require ROOT_PATH . '/php/core/crypto.php';
+require ROOT_PATH . '/php/core/mailer.php';
+require ROOT_PATH . '/php/core/otp.php';
 
 register_error_handlers();
 date_default_timezone_set(config('timezone', 'Asia/Manila'));

@@ -15,6 +15,13 @@ function redirect(string $path): never
     exit;
 }
 
+// css and js links get the file time, so the browser never keeps an old copy
+function asset(string $path): string
+{
+    $file = ROOT_PATH . '/public' . $path;
+    return $path . (is_file($file) ? '?v=' . filemtime($file) : '');
+}
+
 // the path part of the URL, without query string or trailing slash
 function request_path(): string
 {

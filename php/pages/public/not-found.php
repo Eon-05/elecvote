@@ -13,9 +13,10 @@ require ROOT_PATH . '/php/templates/header.php';
 ?>
 <main class="page-center">
     <section class="center-card error-card">
+        <?php require ROOT_PATH . '/php/templates/card-brand.php'; ?>
         <p class="error-code"><?= e($error_code) ?></p>
         <h1><?= e($error_title) ?></h1>
-        <p><?= e($error_message) ?></p>
+        <p class="error-message"><?= e($error_message) ?></p>
     </section>
 </main>
 <?php require ROOT_PATH . '/php/templates/footer.php'; ?>

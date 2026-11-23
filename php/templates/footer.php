@@ -6,7 +6,7 @@
     <p>&copy; <?= e(date('Y')) ?> <?= e(config('owner_name', 'ElecVote')) ?>. All rights reserved.</p>
 </footer>
 <?php foreach ($scripts ?? [] as $script): ?>
-<script src="/js/<?= e($script) ?>.js" defer></script>
+<script src="<?= e(asset('/js/' . $script . '.js')) ?>" defer></script>
 <?php endforeach; ?>
 </body>
 </html>

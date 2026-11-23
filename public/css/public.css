@@ -1,42 +1,718 @@
-/* public pages: landing, register, log-in, OTP, forgot password, privacy notice, error pages */
+/* public pages: landing, register wizard, OTP, privacy notice, error pages */
 
-/* fills the space between header and footer */
+/* fills the space between the top of the page and the footer */
 .page-center {
     flex: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 2rem 1rem;
+    padding: 1.5rem 1rem;
 }
 
-/* single centered card (OTP, forgot password, change password, errors) */
+/* single centered card (OTP, privacy notice, errors) */
 .center-card {
     width: 100%;
-    max-width: 460px;
-    padding: 2rem;
+    max-width: 440px;
+    padding: 1.75rem;
     background: var(--white);
     border: 1px solid var(--light-gray);
-    border-radius: var(--radius);
+    border-radius: var(--radius-lg);
     box-shadow: var(--shadow);
 }
 
+.center-card h1 {
+    margin: 0;
+    font-size: 1.45rem;
+}
+
+/* error pages */
 .error-card {
     text-align: center;
+    border-top: 3px solid var(--navy);
 }
 
 .error-code {
     margin: 0;
-    color: var(--primary);
-    font-size: 3.5rem;
+    color: var(--navy);
+    font-size: 3rem;
     font-weight: 700;
     line-height: 1;
 }
 
 .error-card h1 {
-    margin: 0.75rem 0 0.5rem;
-    font-size: 1.5rem;
+    margin: 0.6rem 0 0.4rem;
+    font-size: 1.35rem;
 }
 
-.error-card p {
+.error-message {
+    margin: 0;
     color: var(--muted);
+}
+
+/* landing page */
+.hero {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.25rem;
+    background: var(--off-white);
+}
+
+.hero-inner {
+    max-width: 960px;
+    text-align: center;
+}
+
+.hero-kicker {
+    margin: 0 0 0.6rem;
+    color: var(--royal);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.hero h1 {
+    max-width: 760px;
+    margin: 0 auto;
+    font-size: clamp(1.8rem, 4.2vw, 2.75rem);
+    letter-spacing: -0.02em;
+}
+
+.hero-text {
+    max-width: 620px;
+    margin: 1rem auto 0;
+    color: var(--muted);
+    font-size: 1.05rem;
+}
+
+/* three horizontal trust cards */
+.trust-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin: 2.25rem 0 0;
+    padding: 0;
+    list-style: none;
+    text-align: left;
+}
+
+.trust-card {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 1rem 1.1rem;
+    background: var(--white);
+    border: 1px solid var(--light-gray);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+}
+
+.trust-icon {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--light-gray);
+    border-radius: var(--radius);
+    background: var(--off-white);
+    color: var(--navy);
+}
+
+.trust-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.trust-text strong {
+    color: var(--navy);
+}
+
+.trust-text span {
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+/* register: the page itself does not scroll, only the fields of a tall step do */
+.page-fixed {
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* navy design panel on the left, form on the right */
+.split {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(280px, 2fr) 3fr;
+    grid-template-rows: minmax(0, 1fr);
+}
+
+.split-panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 2rem 2.5rem;
+    overflow: hidden;
+    background: var(--navy);
+    color: var(--white);
+}
+
+/* faint fingerprint in the bottom corner */
+.panel-watermark {
+    position: absolute;
+    right: -70px;
+    bottom: -90px;
+    width: 340px;
+    height: auto;
+    opacity: 0.06;
+    filter: brightness(0) invert(1);
+    pointer-events: none;
+}
+
+.panel-logo {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-start;
+    width: 72px;
+    height: 72px;
+    border-radius: var(--radius-lg);
+    background: var(--white);
+}
+
+.panel-logo img {
+    width: 44px;
+    height: auto;
+}
+
+.panel-name {
+    position: relative;
+    margin: 1rem 0 0.25rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    opacity: 0.8;
+}
+
+.split-panel h2 {
+    position: relative;
+    margin: 0 0 1.25rem;
+    color: var(--white);
+    font-size: 1.7rem;
+}
+
+/* benefit points as glass cards */
+.panel-points {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.panel-points li {
+    position: relative;
+    margin-bottom: 0.65rem;
+    padding: 0.75rem 1rem 0.75rem 2.4rem;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: var(--radius-lg);
+    background: rgba(255, 255, 255, 0.07);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    font-size: 0.95rem;
+}
+
+.panel-points li::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 1rem;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #60A5FA;
+    transform: translateY(-50%);
+}
+
+.split-form {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    padding: 1rem 1.5rem;
+    overflow: hidden;
+    background: var(--off-white);
+}
+
+/* header and buttons stay in view, only the fields scroll */
+.form-card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 700px;
+    max-height: 100%;
+    padding: 1.25rem 1.75rem 1rem;
+    background: var(--white);
+    border: 1px solid var(--light-gray);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+}
+
+.form-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+}
+
+.form-head h1 {
+    margin: 0;
+    font-size: 1.35rem;
+}
+
+.form-intro {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+#register-form {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.wizard-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 0.15rem 0.5rem 0.15rem 0.15rem;
+    overflow-y: auto;
+}
+
+/* step progress indicator */
+.stepper {
+    display: flex;
+    margin: 0.9rem 0 1rem;
+    padding: 0;
+    list-style: none;
+}
+
+.step {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+/* the line that joins a step to the one before it */
+.step::before {
+    content: "";
+    position: absolute;
+    top: 13px;
+    left: -50%;
+    width: 100%;
+    height: 1px;
+    background: #CBD5E1;
+}
+
+.step:first-child::before {
+    display: none;
+}
+
+.step-num {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 27px;
+    height: 27px;
+    border: 1px solid #CBD5E1;
+    border-radius: 50%;
+    background: var(--white);
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.step.is-active {
+    color: var(--navy);
+}
+
+.step.is-active .step-num {
+    border-color: var(--navy);
+    background: var(--navy);
+    color: var(--white);
+}
+
+.step.is-done::before,
+.step.is-active::before {
+    background: var(--navy);
+}
+
+.step.is-done .step-num {
+    border-color: var(--navy);
+    background: var(--white);
+    color: var(--navy);
+    font-size: 0;
+}
+
+.step.is-done .step-num::after {
+    content: "\2713";
+    font-size: 0.9rem;
+}
+
+.form-card fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.subhead {
+    margin: 0.2rem 0 0.5rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 1px solid var(--light-gray);
+    color: var(--muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.form-card .field {
+    margin-bottom: 0.7rem;
+}
+
+.row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 1rem;
+}
+
+/* each security question: the list on the left, the answer on the right */
+.question-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 1rem;
+}
+
+/* with the script on, only the current step shows. Without it, every step shows */
+.wizard-ready .wizard-step {
+    display: none;
+}
+
+.wizard-ready .wizard-step.is-current {
+    display: block;
+}
+
+.wizard-back,
+.wizard-next {
+    display: none;
+}
+
+.wizard-ready .wizard-back,
+.wizard-ready .wizard-next {
+    display: inline-block;
+}
+
+.wizard-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--light-gray);
+}
+
+.wizard-back {
+    margin-right: auto;
+}
+
+.wizard-next,
+.wizard-submit {
+    min-width: 160px;
+}
+
+.form-switch {
+    margin: 0.6rem 0 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+/* hidden bot trap (SR-8) */
+.hp-field {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+/* CAPTCHA */
+.captcha-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+}
+
+.captcha-image {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--light-gray);
+    border-radius: var(--radius);
+}
+
+/* password strength meter */
+.strength {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0.4rem;
+}
+
+.strength-bar {
+    flex: 1;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--light-gray);
+    overflow: hidden;
+}
+
+.strength-fill {
+    display: block;
+    width: 0;
+    height: 100%;
+    transition: width 0.2s ease;
+}
+
+.strength-label {
+    min-width: 6rem;
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-align: right;
+}
+
+.strength[data-level="weak"] .strength-fill {
+    width: 33%;
+    background: #DC2626;
+}
+
+.strength[data-level="weak"] .strength-label {
+    color: var(--error-text);
+}
+
+.strength[data-level="medium"] .strength-fill {
+    width: 66%;
+    background: #D97706;
+}
+
+.strength[data-level="medium"] .strength-label {
+    color: #B45309;
+}
+
+.strength[data-level="strong"] .strength-fill {
+    width: 100%;
+    background: #16A34A;
+}
+
+.strength[data-level="strong"] .strength-label {
+    color: var(--success-text);
+}
+
+/* OTP page and success screen */
+.card-intro {
+    margin: 0.5rem 0 1.1rem;
+    color: var(--muted);
+}
+
+.otp-input {
+    font-size: 1.5rem;
+    letter-spacing: 0.5em;
+    text-align: center;
+}
+
+.resend-form {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--light-gray);
+    text-align: center;
+}
+
+.success-card {
+    text-align: center;
+}
+
+.success-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: 0 0 0.75rem;
+    border-radius: 50%;
+    background: var(--success-bg);
+    color: var(--success-text);
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.id-box {
+    margin: 1rem 0 1.25rem;
+    padding: 0.9rem;
+    border: 1px solid var(--light-gray);
+    border-radius: var(--radius);
+    background: var(--off-white);
+}
+
+.id-label {
+    display: block;
+    color: var(--muted);
+    font-size: 0.82rem;
+}
+
+.id-number {
+    color: var(--navy);
+    font-size: 1.75rem;
+    letter-spacing: 0.06em;
+}
+
+/* privacy notice text, on its page and inside the modal: numbered sections */
+.privacy-card {
+    max-width: 780px;
+}
+
+.privacy-card,
+.modal-body {
+    counter-reset: privacy;
+}
+
+.privacy-card h2,
+.modal-body h2 {
+    margin: 1.25rem 0 0.35rem;
+    font-size: 0.95rem;
+}
+
+.privacy-card h2::before,
+.modal-body h2::before {
+    counter-increment: privacy;
+    content: counter(privacy) ". ";
+}
+
+.privacy-card p,
+.privacy-card li,
+.modal-body p,
+.modal-body li {
+    color: var(--text);
+    line-height: 1.6;
+}
+
+.privacy-card p,
+.modal-body p {
+    margin: 0.3rem 0;
+}
+
+.privacy-date {
+    color: var(--muted) !important;
+    font-size: 0.85rem;
+}
+
+/* narrow windows: the split screen becomes one column, and the page scrolls normally (NFR-3) */
+@media (max-width: 900px) {
+    .page-fixed {
+        height: auto;
+        overflow: visible;
+    }
+
+    .split {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto;
+    }
+
+    .split-panel {
+        justify-content: flex-start;
+        padding: 1.25rem;
+    }
+
+    .panel-logo {
+        width: 52px;
+        height: 52px;
+    }
+
+    .panel-logo img {
+        width: 32px;
+    }
+
+    .split-panel h2 {
+        margin-bottom: 0;
+        font-size: 1.3rem;
+    }
+
+    .panel-points {
+        display: none;
+    }
+
+    .panel-watermark {
+        width: 200px;
+        right: -40px;
+        bottom: -50px;
+    }
+
+    .split-form {
+        padding: 1rem;
+        overflow: visible;
+    }
+
+    .form-card {
+        max-height: none;
+    }
+
+    .wizard-body {
+        overflow: visible;
+    }
+
+    .trust-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .form-card {
+        padding: 1rem;
+    }
+
+    .row-2,
+    .question-group {
+        grid-template-columns: 1fr;
+    }
+
+    .step-label {
+        display: none;
+    }
+
+    .step.is-active .step-label {
+        display: block;
+    }
+
+    .wizard-next,
+    .wizard-submit {
+        min-width: 0;
+        flex: 1;
+    }
 }
