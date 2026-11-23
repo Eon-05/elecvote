@@ -528,6 +528,32 @@ body.modal-open {
     overflow: hidden;
 }
 
+/* idle timeout warning, shown on pages after log-in */
+.idle-warning {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 200;
+    width: min(360px, calc(100vw - 2rem));
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--light-gray);
+    border-left: 4px solid #D97706;
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.2);
+}
+
+.idle-warning h2 {
+    margin: 0 0 0.3rem;
+    font-size: 1rem;
+}
+
+.idle-warning p {
+    margin: 0 0 0.75rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
 @media (max-width: 600px) {
     .header-inner {
         padding: 0.5rem 0.9rem;

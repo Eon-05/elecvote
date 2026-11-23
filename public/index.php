@@ -16,6 +16,7 @@ require ROOT_PATH . '/php/core/validation.php';
 require ROOT_PATH . '/php/core/crypto.php';
 require ROOT_PATH . '/php/core/mailer.php';
 require ROOT_PATH . '/php/core/otp.php';
+require ROOT_PATH . '/php/core/lockout.php';
 
 register_error_handlers();
 date_default_timezone_set(config('timezone', 'Asia/Manila'));

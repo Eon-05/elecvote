@@ -716,3 +716,34 @@
         flex: 1;
     }
 }
+
+/* log-in page: a narrower card, the show password box, and the page's own scroll */
+.login-card {
+    max-width: 440px;
+}
+
+.login-card .form-intro {
+    margin: 0.35rem 0 1rem;
+}
+
+#login-form {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 0.15rem 0.5rem 0.15rem 0.15rem;
+    overflow-y: auto;
+}
+
+.field .show-password {
+    margin: 0.45rem 0 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.show-password input {
+    margin: 0;
+}
+
+#login-form .btn-block {
+    margin-top: 0.25rem;
+}
