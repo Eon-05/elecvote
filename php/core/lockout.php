@@ -154,3 +154,25 @@ function login_alert_owner(?array $user, int $count, int $wait): void
     }
     usleep(random_int(800000, 2000000));
 }
+
+// counts a failed log-in (a wrong password, or a wrong security answer in Forgot Password),
+// starts a lockout when it is due, and checks the IP block.
+// Returns the seconds this username is locked (0 when it is not)
+function login_handle_failure(string $username, string $key, ?array $user, string $why): int
+{
+    $user_id = $user['id_number'] ?? null;
+
+    // the username is logged exactly as typed (SR-32)
+    log_event('LOGIN_FAILED', $username, $user_id, $why !== '' ? $why : null);
+    $fail = login_add_failure($key);
+
+    if ($fail['tier'] > 0) {
+        log_event('LOCKOUT_TIER_' . $fail['tier'], $username, $user_id, 'failed attempts: ' . $fail['count']);
+        if ($fail['new_tier']) {
+            login_alert_owner($user, $fail['count'], $fail['wait']);
+        }
+    }
+
+    ip_check_and_block(client_ip());
+    return $fail['wait'];
+}

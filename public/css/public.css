@@ -747,3 +747,39 @@
 #login-form .btn-block {
     margin-top: 0.25rem;
 }
+
+/* password recovery: the question boxes and the "use a different username" button */
+.reset-card {
+    max-width: 520px;
+}
+
+.qa-group {
+    margin: 0 0 1rem;
+    padding: 0.85rem 0.9rem 0.2rem;
+    border: 1px solid var(--light-gray);
+    border-radius: var(--radius);
+    background: var(--off-white);
+}
+
+.qa-question {
+    padding: 0 0.3rem;
+    color: var(--navy);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.restart-form {
+    margin: 1rem 0 0;
+    text-align: center;
+}
+
+.link-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--primary);
+    font: inherit;
+    font-size: 0.85rem;
+    text-decoration: underline;
+    cursor: pointer;
+}
