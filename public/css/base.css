@@ -13,9 +13,8 @@
     --success-bg: #DCFCE7;
     --error-text: #B91C1C;
     --error-bg: #FEE2E2;
-    --radius: 6px;
-    --radius-lg: 8px;
-    --shadow: 0 1px 2px rgba(16, 42, 67, 0.06), 0 2px 8px rgba(16, 42, 67, 0.05);
+    --radius: 8px;
+    --shadow: 0 1px 2px rgba(16, 42, 67, 0.06), 0 6px 18px rgba(16, 42, 67, 0.07);
 }
 
 /* one theme class on the body switches the role colors */
@@ -111,7 +110,7 @@ button:focus-visible {
     justify-content: space-between;
     gap: 1rem;
     max-width: 1200px;
-    min-height: 60px;
+    min-height: 68px;
     margin: 0 auto;
     padding: 0.5rem 1.5rem;
 }
@@ -128,12 +127,12 @@ button:focus-visible {
 
 .header-brand img {
     display: block;
-    height: 34px;
+    height: 40px;
     width: auto;
 }
 
 .brand-name {
-    font-size: 1.25rem;
+    font-size: 1.4rem;
     font-weight: 700;
     letter-spacing: -0.01em;
     text-decoration: none;
@@ -144,6 +143,19 @@ button:focus-visible {
     align-items: center;
     gap: 0.6rem;
     margin-left: auto;
+}
+
+.nav-link {
+    padding: 0.45rem 0.85rem;
+    border-radius: var(--radius);
+    color: var(--navy);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.nav-link:hover {
+    background: var(--off-white);
+    color: var(--primary);
 }
 
 .logout-form {
@@ -165,6 +177,20 @@ button:focus-visible {
 
 .header-dark .header-brand img {
     filter: brightness(0) invert(1);
+}
+
+.header-dark .nav-link {
+    color: var(--white);
+}
+
+.header-dark .nav-link:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--white);
+}
+
+.header-dark .nav-link[aria-current="page"] {
+    border-radius: 0;
+    box-shadow: inset 0 -2px 0 var(--white);
 }
 
 .flash {
@@ -228,11 +254,13 @@ button:focus-visible {
     background: var(--off-white);
 }
 
-/* header buttons. On the light header: outlined and solid blue */
+/* Register: white with a blue border. Log-in: solid blue with a white border */
 .btn-register {
-    border: 1px solid var(--royal);
+    border: 2px solid var(--royal);
+    border-radius: 10px;
     background: var(--white);
     color: var(--royal);
+    font-weight: 700;
 }
 
 .btn-register:hover {
@@ -240,31 +268,26 @@ button:focus-visible {
 }
 
 .btn-login {
-    border: 1px solid var(--royal);
+    border: 2px solid var(--white);
+    border-radius: 10px;
     background: var(--royal);
     color: var(--white);
+    font-weight: 700;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
 }
 
 .btn-login:hover {
     background: var(--royal-dark);
-    border-color: var(--royal-dark);
-}
-
-/* on the navy header: Register is a thin white outline, Log-in is solid blue */
-.header-dark .btn-register {
-    border-color: rgba(255, 255, 255, 0.55);
-    background: transparent;
-    color: var(--white);
-}
-
-.header-dark .btn-register:hover {
-    border-color: var(--white);
-    background: rgba(255, 255, 255, 0.1);
 }
 
 .btn-sm {
-    padding: 0.45rem 1.2rem;
-    font-size: 0.92rem;
+    padding: 0.45rem 1.1rem;
+    font-size: 0.95rem;
+}
+
+.btn-lg {
+    padding: 0.8rem 2rem;
+    font-size: 1.05rem;
 }
 
 .btn-block {
@@ -283,14 +306,14 @@ button:focus-visible {
 
 /* forms: labels sit above the inputs, each error sits under its own field */
 .field {
-    margin-bottom: 0.85rem;
+    margin-bottom: 1rem;
 }
 
 .field label {
     display: block;
     margin-bottom: 0.3rem;
     color: var(--navy);
-    font-size: 0.86rem;
+    font-size: 0.92rem;
     font-weight: 600;
 }
 
@@ -308,17 +331,12 @@ button:focus-visible {
 .input {
     display: block;
     width: 100%;
-    padding: 0.5rem 0.7rem;
+    padding: 0.6rem 0.75rem;
     border: 1px solid #CBD5E1;
     border-radius: var(--radius);
     background: var(--white);
     color: var(--text);
     font: inherit;
-    font-size: 0.95rem;
-}
-
-.input.is-placeholder {
-    color: #64748B;
 }
 
 .input:hover {
@@ -327,7 +345,7 @@ button:focus-visible {
 
 .input:focus {
     border-color: var(--accent);
-    outline: 2px solid rgba(37, 99, 235, 0.3);
+    outline: 3px solid rgba(37, 99, 235, 0.22);
     outline-offset: 0;
 }
 
@@ -341,9 +359,9 @@ button:focus-visible {
 }
 
 .field-hint {
-    margin: 0.25rem 0 0;
+    margin: 0.3rem 0 0;
     color: var(--muted);
-    font-size: 0.8rem;
+    font-size: 0.85rem;
 }
 
 .field-hint.status-good {
@@ -352,9 +370,9 @@ button:focus-visible {
 }
 
 .field-error {
-    margin: 0.25rem 0 0;
+    margin: 0.3rem 0 0;
     color: var(--error-text);
-    font-size: 0.8rem;
+    font-size: 0.85rem;
     font-weight: 600;
 }
 
@@ -391,16 +409,16 @@ button:focus-visible {
     align-items: center;
     justify-content: center;
     gap: 0.6rem;
-    margin-bottom: 1.1rem;
+    margin-bottom: 1.25rem;
     color: var(--navy);
-    font-size: 1.15rem;
+    font-size: 1.25rem;
     font-weight: 700;
     text-decoration: none;
 }
 
 .card-brand img {
     display: block;
-    height: 32px;
+    height: 36px;
     width: auto;
 }
 
@@ -408,7 +426,7 @@ button:focus-visible {
 .card {
     background: var(--white);
     border: 1px solid var(--light-gray);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius);
     box-shadow: var(--shadow);
     padding: 1.5rem;
 }
@@ -427,7 +445,7 @@ button:focus-visible {
 .modal-backdrop {
     position: absolute;
     inset: 0;
-    background: rgba(15, 23, 42, 0.6);
+    background: rgba(16, 42, 67, 0.65);
 }
 
 .modal-dialog {
@@ -437,40 +455,33 @@ button:focus-visible {
     width: 100%;
     max-width: 680px;
     max-height: calc(100vh - 2rem);
-    border: 1px solid var(--light-gray);
-    border-radius: var(--radius-lg);
+    border-radius: 14px;
     background: var(--white);
-    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.28);
+    box-shadow: 0 20px 50px rgba(16, 42, 67, 0.35);
 }
 
 .modal-header {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    padding: 1rem 1.25rem;
+    padding: 1rem 1.5rem;
     border-bottom: 1px solid var(--light-gray);
 }
 
 .modal-header h2 {
     margin: 0;
-    font-size: 1.1rem;
-}
-
-.modal-subtitle {
-    margin: 0.15rem 0 0;
-    color: var(--muted);
-    font-size: 0.82rem;
+    font-size: 1.25rem;
 }
 
 .modal-close {
-    width: 32px;
-    height: 32px;
+    width: 36px;
+    height: 36px;
     border: 0;
-    border-radius: var(--radius);
+    border-radius: 50%;
     background: transparent;
     color: var(--muted);
-    font-size: 1.4rem;
+    font-size: 1.6rem;
     line-height: 1;
     cursor: pointer;
 }
@@ -484,27 +495,26 @@ button:focus-visible {
 .modal-body {
     flex: 1;
     min-height: 0;
-    padding: 0.5rem 1.25rem 1rem;
+    padding: 1rem 1.5rem;
     overflow-y: auto;
-    font-size: 0.92rem;
 }
 
 .modal-body:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: -2px;
+    outline: 3px solid var(--accent);
+    outline-offset: -3px;
 }
 
 .modal-footer {
-    padding: 0.8rem 1.25rem 1rem;
+    padding: 0.9rem 1.5rem 1.1rem;
     border-top: 1px solid var(--light-gray);
-    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    border-radius: 0 0 14px 14px;
     background: var(--off-white);
 }
 
 .modal-hint {
-    margin: 0 0 0.5rem;
+    margin: 0 0 0.6rem;
     color: var(--muted);
-    font-size: 0.82rem;
+    font-size: 0.85rem;
 }
 
 .modal-actions {
@@ -517,7 +527,6 @@ button:focus-visible {
 
 .modal-actions .check {
     margin: 0;
-    font-size: 0.9rem;
 }
 
 .modal-actions input:disabled + span {
@@ -528,30 +537,277 @@ body.modal-open {
     overflow: hidden;
 }
 
-/* idle timeout warning, shown on pages after log-in */
-.idle-warning {
-    position: fixed;
-    right: 1rem;
-    bottom: 1rem;
-    z-index: 200;
-    width: min(360px, calc(100vw - 2rem));
-    padding: 1rem 1.1rem;
+/* inline icons (log-out, menu) */
+.icon {
+    display: block;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* square icon button, used for Log-out */
+.btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
     border: 1px solid var(--light-gray);
-    border-left: 4px solid #D97706;
-    border-radius: var(--radius-lg);
+    border-radius: 10px;
     background: var(--white);
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.2);
+    color: var(--navy);
+    cursor: pointer;
 }
 
-.idle-warning h2 {
-    margin: 0 0 0.3rem;
-    font-size: 1rem;
+.btn-icon:hover {
+    background: var(--off-white);
+    color: var(--error-text);
 }
 
-.idle-warning p {
-    margin: 0 0 0.75rem;
+.header-dark .btn-icon {
+    border-color: rgba(255, 255, 255, 0.7);
+    background: transparent;
+    color: var(--white);
+}
+
+.header-dark .btn-icon:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--white);
+}
+
+/* profile circle in the role header */
+.header-profile,
+.header-profile:hover {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--light-gray);
+    color: var(--navy);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.header-profile:hover {
+    background: #CBD5E1;
+}
+
+/* role pages: sidebar on the left, content on the right */
+.has-sidebar .header-inner {
+    max-width: none;
+}
+
+.app-layout {
+    display: flex;
+    flex: 1;
+    align-items: stretch;
+}
+
+.app-main {
+    flex: 1;
+    min-width: 0;
+    padding: 1.75rem 1.75rem 2.5rem;
+}
+
+.sidebar {
+    flex: 0 0 220px;
+    padding: 0.75rem 0;
+    background: var(--primary);
+}
+
+.sidebar-menu {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.sidebar-link {
+    display: block;
+    padding: 0.6rem 1.75rem;
+    color: #E2E8F0;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.sidebar-link:hover {
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--white);
+}
+
+.sidebar-link.is-active {
+    background: rgba(255, 255, 255, 0.12);
+    box-shadow: inset 4px 0 0 var(--accent);
+    color: var(--white);
+    font-weight: 600;
+}
+
+.sidebar-link:focus-visible {
+    outline: 3px solid var(--white);
+    outline-offset: -3px;
+}
+
+/* the menu button is only for narrow windows */
+.sidebar-toggle-input,
+.sidebar-toggle-btn {
+    display: none;
+}
+
+.page-title {
+    margin: 0 0 0.35rem;
+    font-size: 1.7rem;
+}
+
+.page-note {
+    margin: 0 0 1.25rem;
     color: var(--muted);
     font-size: 0.9rem;
+}
+
+/* number cards */
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.stat-card {
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--light-gray);
+    border-radius: 12px;
+    background: var(--white);
+}
+
+.stat-label {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.stat-value {
+    margin: 0.15rem 0 0;
+    color: var(--navy);
+    font-size: 1.6rem;
+    font-weight: 700;
+}
+
+/* data tables */
+.table-wrap {
+    overflow-x: auto;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+}
+
+.data-table th {
+    padding: 0.5rem 0.5rem;
+    border-bottom: 1px solid var(--light-gray);
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-align: left;
+}
+
+.data-table td {
+    padding: 0.6rem 0.5rem;
+    border-bottom: 1px solid var(--light-gray);
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+
+.table-empty {
+    color: var(--muted);
+    text-align: center;
+}
+
+.cell-note {
+    display: block;
+    margin-top: 0.15rem;
+    color: var(--muted);
+    font-size: 0.78rem;
+}
+
+/* status badges: green, yellow, red, gray */
+.badge {
+    display: inline-block;
+    padding: 0.1rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.badge-green {
+    background: var(--success-bg);
+    color: var(--success-text);
+}
+
+.badge-yellow {
+    background: #FEF3C7;
+    color: #92400E;
+}
+
+.badge-red {
+    background: var(--error-bg);
+    color: var(--error-text);
+}
+
+.badge-gray {
+    background: var(--light-gray);
+    color: var(--muted);
+}
+
+/* narrow windows: the sidebar hides behind a menu button */
+@media (max-width: 800px) {
+    .app-layout {
+        flex-direction: column;
+    }
+
+    .sidebar-toggle-input {
+        display: block;
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+    }
+
+    .sidebar-toggle-btn {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.65rem 1rem;
+        background: var(--primary);
+        color: var(--white);
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .sidebar-toggle-input:focus-visible + .sidebar-toggle-btn {
+        outline: 3px solid var(--accent);
+        outline-offset: -3px;
+    }
+
+    .sidebar {
+        display: none;
+        flex-basis: auto;
+    }
+
+    .sidebar-toggle-input:checked ~ .sidebar {
+        display: block;
+    }
+
+    .app-main {
+        padding: 1.25rem 1rem 2rem;
+    }
 }
 
 @media (max-width: 600px) {
@@ -560,11 +816,15 @@ body.modal-open {
     }
 
     .brand-name {
-        font-size: 1.1rem;
+        font-size: 1.2rem;
     }
 
     .header-brand img {
-        height: 30px;
+        height: 34px;
+    }
+
+    .nav-link {
+        padding: 0.4rem 0.5rem;
     }
 }
 

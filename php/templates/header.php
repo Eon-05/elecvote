@@ -17,6 +17,21 @@ try {
     $header_user = null;
 }
 $home_path = current_home_path();
+
+// role pages (light header) also show the profile and a Home link
+$show_profile = $show_profile ?? ($header_user !== null && $header_variant === 'light');
+$settings_paths = [
+    'super_admin' => '/super-admin/settings',
+    'admin'       => '/admin/settings',
+    'voter'       => '/voter/settings',
+];
+$initials = '';
+if ($header_user !== null) {
+    $initials = mb_strtoupper(
+        mb_substr($header_user['first_name'], 0, 1, 'UTF-8') . mb_substr($header_user['family_name'], 0, 1, 'UTF-8'),
+        'UTF-8'
+    );
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -42,9 +57,16 @@ $home_path = current_home_path();
         </a>
         <nav class="header-links" aria-label="Main">
 <?php if ($header_user !== null): ?>
+<?php if ($show_profile): ?>
+            <?php // profile photo comes in Step 9, until then the initials are shown ?>
+            <a class="header-profile" href="<?= e($settings_paths[$header_user['role']] ?? '/') ?>" title="My profile" aria-label="My profile"><?= e($initials) ?></a>
+            <a class="nav-link" href="<?= e($home_path) ?>">Home</a>
+<?php endif; ?>
             <form class="logout-form" method="post" action="/logout">
                 <?= csrf_field() ?>
-                <button class="btn btn-register btn-sm" type="submit">Log-out</button>
+                <button class="btn-icon" type="submit" aria-label="Log-out" title="Log-out">
+                    <svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                </button>
             </form>
 <?php else: ?>
             <a class="btn btn-register btn-sm" href="/register">Register</a>

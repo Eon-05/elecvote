@@ -31,7 +31,7 @@ function start_secure_session(): void
 
     // idle too long: log the user out
     if (isset($_SESSION['user_id'], $_SESSION['last_activity'])
-        && time() - $_SESSION['last_activity'] > SESSION_IDLE_SECONDS) {
+        && time() - $_SESSION['last_activity'] >= SESSION_IDLE_SECONDS) {
         end_session();
         flash_set('error', 'You were logged out after 15 minutes of no activity. Please log in again.');
     }
