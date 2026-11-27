@@ -1,0 +1,223 @@
+/* Version 11 colors, logo color and role themes (spec X.1). Loaded after base.css, so these values win. */
+
+:root {
+    --navy: #17366B;
+    --secondary: #24519A;
+    --royal: #2563EB;
+    --royal-dark: #1D4ED8;
+    --white: #FFFFFF;
+    --off-white: #F8FAFC;
+    --light-gray: #E2E8F0;
+    --text: #1E293B;
+    --muted: #475569;
+
+    /* status colors, the same for every role */
+    --success: #16A34A;
+    --error: #DC2626;
+    --warning: #D97706;
+    --info: #2563EB;
+    --success-text: #15803D;
+    --success-bg: #DCFCE7;
+    --error-text: #B91C1C;
+    --error-bg: #FEE2E2;
+    --warning-text: #B45309;
+    --warning-bg: #FEF3C7;
+    --gray-text: #475569;
+    --gray-bg: #E2E8F0;
+
+    --logo-color: #17366B;
+    --header-h: 64px;
+    --on-primary: #FFFFFF;
+    --input-bg: #FFFFFF;
+    --input-border: #CBD5E1;
+    --chip-bg: #F1F5F9;
+    --danger-bg: #DC2626;
+    --danger-fg: #FFFFFF;
+
+    /* sidebar (role pages only) */
+    --side-bg: #17366B;
+    --side-hover: #24519A;
+    --side-active: #2F5EA8;
+    --side-bar: #93BDF3;
+    --side-text: #FFFFFF;
+    --side-border: rgba(255, 255, 255, 0.18);
+}
+
+/* Super Admin: Midnight Obsidian, a dark theme. The shared variables are flipped,
+   so every card, input, table and heading follows without its own rule */
+.theme-super-admin {
+    --primary: #A5B4FC;
+    --primary-hover: #C7D2FE;
+    --accent: #A5B4FC;
+    --secondary: #14264B;
+    --white: #111C35;
+    --off-white: #080D1A;
+    --light-gray: #263858;
+    --navy: #F8FAFC;
+    --text: #F8FAFC;
+    --muted: #A3B1CC;
+    --success-text: #86EFAC;
+    --success-bg: rgba(22, 163, 74, 0.2);
+    --error-text: #FCA5A5;
+    --error-bg: rgba(220, 38, 38, 0.22);
+    --warning-text: #FCD34D;
+    --warning-bg: rgba(217, 119, 6, 0.22);
+    --gray-text: #CBD5E1;
+    --gray-bg: rgba(148, 163, 184, 0.18);
+    --logo-color: #F8FAFC;
+    --on-primary: #0B1228;
+    --input-bg: #080D1A;
+    --input-border: #263858;
+    --chip-bg: #14264B;
+    --danger-bg: #4B1219;
+    --danger-fg: #FCA5A5;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --side-bg: #0B1228;
+    --side-hover: #14264B;
+    --side-active: #172B57;
+    --side-bar: #A5B4FC;
+    --side-text: #F8FAFC;
+    --side-border: #263858;
+    color-scheme: dark;
+}
+
+/* Admin: Imperial Sapphire */
+.theme-admin {
+    --primary: #17366B;
+    --primary-hover: #24519A;
+    --accent: #93BDF3;
+    --secondary: #24519A;
+    --off-white: #F3F6FC;
+    --light-gray: #DCE4F0;
+    --text: #172033;
+    --muted: #52607A;
+    --logo-color: #17366B;
+    --chip-bg: #E8EEF9;
+}
+
+/* Voter: Arctic Blue. The sidebar is light, so buttons use the accent color */
+.theme-voter {
+    --primary: #2563EB;
+    --primary-hover: #1D4ED8;
+    --accent: #2563EB;
+    --secondary: #D6E6FF;
+    --off-white: #F7F9FE;
+    --light-gray: #DFE8F5;
+    --text: #172033;
+    --muted: #52607A;
+    --logo-color: #2563EB;
+    --chip-bg: #EAF2FF;
+    --side-bg: #EAF2FF;
+    --side-hover: #D6E6FF;
+    --side-active: #C4DAFF;
+    --side-bar: #2563EB;
+    --side-text: #172033;
+    --side-border: #DFE8F5;
+}
+
+/* the logo is one solid color, so it is drawn as a mask and takes its color from the theme */
+.logo-mark {
+    display: block;
+    flex: none;
+    height: 40px;
+    aspect-ratio: 950 / 1563;
+    background: var(--logo-color);
+    -webkit-mask: url("/images/logo.svg") center / contain no-repeat;
+    mask: url("/images/logo.svg") center / contain no-repeat;
+}
+
+.header-dark {
+    --logo-color: #FFFFFF;
+}
+
+.header-inner {
+    min-height: var(--header-h);
+}
+
+.btn-primary {
+    color: var(--on-primary);
+}
+
+.btn-outline {
+    background: transparent;
+}
+
+.theme-super-admin .btn-outline {
+    border-color: var(--light-gray);
+    color: var(--text);
+}
+
+.theme-super-admin .btn-outline:hover {
+    background: var(--secondary);
+}
+
+.input {
+    border-color: var(--input-border);
+    background: var(--input-bg);
+    color: var(--text);
+}
+
+.input::placeholder {
+    color: var(--muted);
+    opacity: 0.8;
+}
+
+.theme-super-admin .input:focus {
+    outline-color: rgba(165, 180, 252, 0.3);
+}
+
+/* header: profile circle and the Log-out icon button */
+.header-profile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--light-gray);
+    border-radius: 50%;
+    background: var(--chip-bg);
+    color: var(--navy);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.header-profile:hover {
+    border-color: var(--accent);
+}
+
+.btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid var(--light-gray);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--navy);
+    cursor: pointer;
+}
+
+.btn-icon:hover {
+    background: var(--chip-bg);
+}
+
+.header-dark .btn-icon {
+    border-color: rgba(255, 255, 255, 0.7);
+    color: #FFFFFF;
+}
+
+.header-dark .btn-icon:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.icon {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}

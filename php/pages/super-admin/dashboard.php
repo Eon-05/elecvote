@@ -1,19 +1,23 @@
 <?php
-// temporary placeholder so log-in has a page to land on. Step 8 replaces this file
+// temporary Super Admin Dashboard: the welcome card only, so the new sidebar (with Log-out) is there.
+// Step 8a-2 adds the four summary cards (FR-33)
 
-$user = current_user();
-
-$page_title  = 'Super Admin Home';
+$page_title  = 'Dashboard';
 $theme_class = 'theme-super-admin';
-$stylesheets = ['public'];
+$stylesheets = ['app', 'super-admin'];
 $show_header = true;
+$body_class  = 'has-sidebar';
+$active_menu = 'dashboard';
 
 require ROOT_PATH . '/php/templates/header.php';
 ?>
-<main class="page-center">
-    <section class="center-card">
-        <h1>Welcome, <?= e($user['first_name']) ?></h1>
-        <p class="card-intro">You are logged in as the Super Admin. This page is a placeholder until Step 8.</p>
-    </section>
-</main>
+<div class="shell">
+<?php require ROOT_PATH . '/php/templates/sidebar.php'; ?>
+    <main class="shell-main">
+        <section class="card welcome-card">
+            <h1>Welcome back, Super Admin</h1>
+            <p>Oversee organizations, administrators, and voter accounts across the ElecVote platform.</p>
+        </section>
+    </main>
+</div>
 <?php require ROOT_PATH . '/php/templates/footer.php'; ?>

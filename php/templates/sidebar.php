@@ -1,49 +1,88 @@
 <?php
 // sidebar with the pages of the logged-in role (X.2.2 to X.2.4)
 // the page sets $active_menu to the key of its own item
+// it opens the .shell row, so the page closes it: <div class="shell"> sidebar, main, </div>
+// the box #sidenav-state is ticked when the sidebar is collapsed (wide window) or opened (narrow window)
 
 $sidebar_user = current_user();
 
+// icon paths (24x24, stroke only)
+$sidebar_icons = [
+    'grid'     => '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
+    'activity' => '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
+    'building' => '<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/>',
+    'shield'   => '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+    'users'    => '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    'sun'      => '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+    'inbox'    => '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><path d="m9.5 8 1.5 1.5L14.5 6"/>',
+    'chart'    => '<line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/>',
+    'home'     => '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+    'logout'   => '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+    'chevron'  => '<polyline points="15 18 9 12 15 6"/>',
+];
+
+// key => [label, path, icon]
 $sidebar_menus = [
     'super_admin' => [
-        'dashboard'        => ['Dashboard', '/super-admin/dashboard'],
-        'security-monitor' => ['Security Monitor', '/super-admin/security-monitor'],
-        'organizations'    => ['Organizations', '/super-admin/organizations'],
-        'admins'           => ['Admins', '/super-admin/admins'],
-        'voters'           => ['Voters', '/super-admin/voters'],
-        'settings'         => ['Settings', '/super-admin/settings'],
+        'dashboard'        => ['Dashboard', '/super-admin/dashboard', 'grid'],
+        'security-monitor' => ['Security Monitor', '/super-admin/security-monitor', 'activity'],
+        'organizations'    => ['Organizations', '/super-admin/organizations', 'building'],
+        'admins'           => ['Admins', '/super-admin/admins', 'shield'],
+        'voters'           => ['Voters', '/super-admin/voters', 'users'],
+        'settings'         => ['Settings', '/super-admin/settings', 'sun'],
     ],
     'admin' => [
-        'dashboard' => ['Dashboard', '/admin/dashboard'],
-        'elections' => ['Elections', '/admin/elections'],
-        'voters'    => ['Voters', '/admin/voters'],
-        'results'   => ['Results', '/admin/results'],
-        'settings'  => ['Settings', '/admin/settings'],
+        'dashboard' => ['Dashboard', '/admin/dashboard', 'grid'],
+        'elections' => ['Elections', '/admin/elections', 'inbox'],
+        'voters'    => ['Voters', '/admin/voters', 'users'],
+        'results'   => ['Results', '/admin/results', 'chart'],
+        'settings'  => ['Settings', '/admin/settings', 'sun'],
     ],
     'voter' => [
-        'home'          => ['Home', '/voter/home'],
-        'organizations' => ['Organizations', '/voter/organizations'],
-        'elections'     => ['Elections', '/voter/elections'],
-        'results'       => ['Results', '/voter/results'],
-        'settings'      => ['Settings', '/voter/settings'],
+        'home'          => ['Home', '/voter/home', 'home'],
+        'organizations' => ['Organizations', '/voter/organizations', 'building'],
+        'elections'     => ['Elections', '/voter/elections', 'inbox'],
+        'results'       => ['Results', '/voter/results', 'chart'],
+        'settings'      => ['Settings', '/voter/settings', 'sun'],
     ],
 ];
-$sidebar_items = $sidebar_menus[$sidebar_user['role'] ?? ''] ?? [];
-$active_menu = $active_menu ?? '';
+$sidebar_role  = $sidebar_user['role'] ?? '';
+$sidebar_items = $sidebar_menus[$sidebar_role] ?? [];
+$active_menu   = $active_menu ?? '';
+
+if (!function_exists('sidebar_icon')) {
+function sidebar_icon(array $icons, string $name): void
+{
+    echo '<svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">' . ($icons[$name] ?? '') . '</svg>';
+}
+}
 ?>
-<input type="checkbox" id="sidebar-toggle" class="sidebar-toggle-input">
-<label for="sidebar-toggle" class="sidebar-toggle-btn">
-    <svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-    <span>Menu</span>
-</label>
-<aside class="sidebar">
-    <nav aria-label="Sidebar">
-        <ul class="sidebar-menu">
-<?php foreach ($sidebar_items as $key => [$label, $path]): ?>
+<input type="checkbox" id="sidenav-state" class="sidenav-state" aria-label="Collapse or expand the sidebar">
+<aside class="sidenav" aria-label="Sidebar">
+    <nav>
+        <ul class="sidenav-menu">
+<?php foreach ($sidebar_items as $key => [$label, $path, $icon]): ?>
             <li>
-                <a class="sidebar-link<?= $key === $active_menu ? ' is-active' : '' ?>" href="<?= e($path) ?>"<?= $key === $active_menu ? ' aria-current="page"' : '' ?>><?= e($label) ?></a>
+                <a class="sidenav-link<?= $key === $active_menu ? ' is-active' : '' ?>" href="<?= e($path) ?>" title="<?= e($label) ?>"<?= $key === $active_menu ? ' aria-current="page"' : '' ?>>
+                    <?php sidebar_icon($sidebar_icons, $icon); ?>
+                    <span class="sidenav-label"><?= e($label) ?></span>
+                </a>
             </li>
 <?php endforeach; ?>
         </ul>
+<?php if ($sidebar_role === 'super_admin'): ?>
+        <?php // the Super Admin header has no Log-out, so it sits here under Settings ?>
+        <div class="sidenav-divider"></div>
+        <form class="sidenav-form" method="post" action="/logout">
+            <?= csrf_field() ?>
+            <button class="sidenav-link" type="submit" title="Log-out">
+                <?php sidebar_icon($sidebar_icons, 'logout'); ?>
+                <span class="sidenav-label">Log-out</span>
+            </button>
+        </form>
+<?php endif; ?>
     </nav>
+    <label for="sidenav-state" class="sidenav-toggle" title="Collapse or expand the sidebar">
+        <?php sidebar_icon($sidebar_icons, 'chevron'); ?>
+    </label>
 </aside>

@@ -74,3 +74,47 @@ function render_select(string $name, string $label, array $options, array $value
     field_footer($name, $errors, $opts);
     echo '</div>';
 }
+
+function render_textarea(string $name, string $label, array $values, array $errors, array $opts = []): void
+{
+    $has_error = !empty($errors[$name]);
+
+    echo '<div class="field">';
+    field_label($name, $label, $opts);
+    echo '<textarea class="input' . ($has_error ? ' is-invalid' : '') . '" id="' . e($name) . '" name="' . e($name) . '"';
+    echo ' rows="' . e($opts['rows'] ?? 4) . '"';
+    foreach (['maxlength', 'placeholder'] as $attribute) {
+        if (isset($opts[$attribute])) {
+            echo ' ' . $attribute . '="' . e($opts[$attribute]) . '"';
+        }
+    }
+    echo ' aria-describedby="error-' . e($name) . '"' . ($has_error ? ' aria-invalid="true"' : '') . '>';
+    echo e($values[$name] ?? '') . '</textarea>';
+    field_footer($name, $errors, $opts);
+    echo '</div>';
+}
+
+// file field with a dashed box. The form needs enctype="multipart/form-data"
+// opts: kind ('image' or 'image_or_pdf'), label_text (label of the error message), title, hint, optional
+// js/ui.js checks the type and size in the browser. The server checks again in php/core/upload.php
+function render_upload(string $name, string $label, array $errors, array $opts = []): void
+{
+    require_once ROOT_PATH . '/php/core/upload.php';
+
+    $kind      = $opts['kind'] ?? 'image';
+    $has_error = !empty($errors[$name]);
+    $title     = $opts['title'] ?? ($kind === 'image' ? 'Choose an image' : 'Choose a file');
+    $hint      = $opts['hint'] ?? ($kind === 'image' ? 'PNG, JPG or WebP. Up to 2 MB.' : 'Images or PDF. Up to 2 MB.');
+    $accept    = implode(',', array_keys(UPLOAD_KINDS[$kind]));
+    $message   = upload_error_text($kind, $opts['label_text'] ?? 'File');
+
+    echo '<div class="field upload-field" data-upload data-types="' . e($accept) . '" data-max="' . UPLOAD_MAX_BYTES . '" data-message="' . e($message) . '">';
+    field_label($name, $label, $opts);
+    echo '<input class="upload-input" type="file" id="' . e($name) . '" name="' . e($name) . '" accept="' . e($accept) . '"';
+    echo ' aria-describedby="error-' . e($name) . '"' . ($has_error ? ' aria-invalid="true"' : '') . '>';
+    echo '<label class="upload-drop" for="' . e($name) . '"><span class="upload-title">' . e($title) . '</span><span class="upload-hint">' . e($hint) . '</span></label>';
+    echo '<div class="upload-file" hidden><span class="upload-badge"></span><span class="upload-meta"><strong class="upload-name"></strong><small class="upload-size"></small></span>';
+    echo '<button class="btn btn-outline btn-sm upload-remove" type="button">Remove</button></div>';
+    echo '<p class="field-error" id="error-' . e($name) . '">' . e($errors[$name] ?? '') . '</p>';
+    echo '</div>';
+}

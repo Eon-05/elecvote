@@ -4,7 +4,7 @@
 
 $page_title  = 'Security Monitor';
 $theme_class = 'theme-super-admin';
-$stylesheets = ['super-admin'];
+$stylesheets = ['app', 'super-admin'];
 $scripts     = ['chart.min', 'monitor'];
 $show_header = true;
 $body_class  = 'has-sidebar';
@@ -12,9 +12,9 @@ $active_menu = 'security-monitor';
 
 require ROOT_PATH . '/php/templates/header.php';
 ?>
-<div class="app-layout">
+<div class="shell">
 <?php require ROOT_PATH . '/php/templates/sidebar.php'; ?>
-    <main class="app-main" id="monitor-page" aria-busy="true">
+    <main class="shell-main" id="monitor-page" aria-busy="true">
         <h1 class="page-title">Security Monitor</h1>
         <p class="page-note" id="monitor-updated">Loading the latest data...</p>
         <div class="form-alert" id="monitor-error" role="alert" hidden></div>

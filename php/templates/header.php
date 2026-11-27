@@ -17,6 +17,10 @@ try {
     $header_user = null;
 }
 $home_path = current_home_path();
+// role pages show messages as toasts, public pages keep the banners
+$use_toasts = $header_user !== null && $show_header && $header_variant === 'light';
+// the Super Admin header holds only the logo, the name and the profile (X.2)
+$is_super_admin = $header_user !== null && $header_user['role'] === 'super_admin' && $header_variant === 'light';
 
 // role pages (light header) also show the profile and a Home link
 $show_profile = $show_profile ?? ($header_user !== null && $header_variant === 'light');
@@ -43,6 +47,7 @@ if ($header_user !== null) {
     <link rel="icon" href="/images/favicon.ico" sizes="any">
     <link rel="icon" type="image/svg+xml" href="/images/logo.svg">
     <link rel="stylesheet" href="<?= e(asset('/css/base.css')) ?>">
+    <link rel="stylesheet" href="<?= e(asset('/css/theme.css')) ?>">
 <?php foreach ($stylesheets as $sheet): ?>
     <link rel="stylesheet" href="<?= e(asset('/css/' . $sheet . '.css')) ?>">
 <?php endforeach; ?>
@@ -52,7 +57,7 @@ if ($header_user !== null) {
 <header class="site-header header-<?= e($header_variant) ?>">
     <div class="header-inner">
         <a class="header-brand" href="<?= e($home_path) ?>">
-            <img src="/images/logo.svg" alt="" width="33" height="40">
+            <span class="logo-mark" aria-hidden="true"></span>
             <span class="brand-name">ElecVote</span>
         </a>
         <nav class="header-links" aria-label="Main">
@@ -60,14 +65,18 @@ if ($header_user !== null) {
 <?php if ($show_profile): ?>
             <?php // profile photo comes in Step 9, until then the initials are shown ?>
             <a class="header-profile" href="<?= e($settings_paths[$header_user['role']] ?? '/') ?>" title="My profile" aria-label="My profile"><?= e($initials) ?></a>
+<?php if (!$is_super_admin): ?>
             <a class="nav-link" href="<?= e($home_path) ?>">Home</a>
 <?php endif; ?>
+<?php endif; ?>
+<?php if (!$is_super_admin): ?>
             <form class="logout-form" method="post" action="/logout">
                 <?= csrf_field() ?>
                 <button class="btn-icon" type="submit" aria-label="Log-out" title="Log-out">
                     <svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
                 </button>
             </form>
+<?php endif; ?>
 <?php else: ?>
             <a class="btn btn-register btn-sm" href="/register">Register</a>
             <a class="btn btn-login btn-sm" href="/login">Log-in</a>
@@ -76,6 +85,14 @@ if ($header_user !== null) {
     </div>
 </header>
 <?php endif; ?>
+<?php if ($use_toasts): ?>
+<div class="toast-region" id="toast-region" aria-live="polite">
+<?php foreach (flash_get() as $flash): ?>
+    <div class="toast toast-<?= e($flash['type'] === 'success' ? 'success' : 'error') ?>" role="status"><?= e($flash['message']) ?></div>
+<?php endforeach; ?>
+</div>
+<?php else: ?>
 <?php foreach (flash_get() as $flash): ?>
 <div class="flash flash-<?= e($flash['type']) ?>" role="alert"><?= e($flash['message']) ?></div>
 <?php endforeach; ?>
+<?php endif; ?>

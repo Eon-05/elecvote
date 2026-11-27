@@ -1,0 +1,605 @@
+/* role pages (Super Admin now, Admin and Voter later): layout, sidebar, lists, pagination, toast, confirm modal, upload field */
+
+.has-sidebar .header-inner {
+    max-width: none;
+}
+
+.shell {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: flex-start;
+    min-height: 0;
+}
+
+.shell-main {
+    flex: 1;
+    min-width: 0;
+    padding: 1.6rem 1.9rem 2.5rem;
+}
+
+.page-title {
+    margin: 0 0 0.25rem;
+    font-size: 1.6rem;
+}
+
+.page-note {
+    margin: 0 0 1.25rem;
+    color: var(--muted);
+}
+
+/* ---------- sidebar (X.2): icons, Log-out for Super Admin, and an arrow that collapses it ---------- */
+.sidenav-state {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.sidenav {
+    position: sticky;
+    top: var(--header-h);
+    flex: none;
+    width: 232px;
+    height: calc(100vh - var(--header-h));
+    display: flex;
+    flex-direction: column;
+    padding: 1rem 0;
+    overflow: hidden;
+    background: var(--side-bg);
+    border-right: 1px solid var(--side-border);
+    color: var(--side-text);
+    transition: width 0.15s ease;
+}
+
+.sidenav-menu {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.sidenav-form {
+    margin: 0;
+}
+
+.sidenav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    width: 100%;
+    margin: 0;
+    padding: 0.7rem 1.1rem;
+    border: 0;
+    border-left: 3px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: var(--side-text);
+    font: inherit;
+    font-weight: 500;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.sidenav-link:hover {
+    background: var(--side-hover);
+    color: var(--side-text);
+}
+
+.sidenav-link.is-active {
+    border-left-color: var(--side-bar);
+    background: var(--side-active);
+    font-weight: 600;
+}
+
+.sidenav-link:focus-visible {
+    outline: 3px solid var(--side-bar);
+    outline-offset: -3px;
+}
+
+.sidenav .icon {
+    width: 20px;
+    height: 20px;
+}
+
+.sidenav-divider {
+    height: 1px;
+    margin: 0.6rem 0;
+    background: var(--side-border);
+}
+
+.sidenav-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-end;
+    width: 34px;
+    height: 34px;
+    margin: auto 1.1rem 0 0;
+    border: 1px solid var(--side-border);
+    border-radius: 8px;
+    background: var(--side-hover);
+    color: var(--side-text);
+    cursor: pointer;
+}
+
+.sidenav-state:focus-visible ~ .sidenav .sidenav-toggle {
+    outline: 3px solid var(--side-bar);
+    outline-offset: 2px;
+}
+
+.sidenav-toggle .icon {
+    width: 18px;
+    height: 18px;
+}
+
+/* collapsed on a wide window: the box is ticked */
+.sidenav-state:checked ~ .sidenav {
+    width: 70px;
+}
+
+.sidenav-state:checked ~ .sidenav .sidenav-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+}
+
+.sidenav-state:checked ~ .sidenav .sidenav-link {
+    justify-content: center;
+    padding-right: 0;
+    padding-left: 0;
+}
+
+.sidenav-state:checked ~ .sidenav .sidenav-toggle {
+    align-self: center;
+    margin-right: 0;
+}
+
+.sidenav-state:checked ~ .sidenav .sidenav-toggle .icon {
+    transform: rotate(180deg);
+}
+
+/* a narrow window starts collapsed (NFR-3). Ticking the box opens it over the page */
+@media (max-width: 800px) {
+    .sidenav-state:not(:checked) ~ .sidenav {
+        width: 70px;
+    }
+
+    .sidenav-state:not(:checked) ~ .sidenav .sidenav-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+    }
+
+    .sidenav-state:not(:checked) ~ .sidenav .sidenav-link {
+        justify-content: center;
+        padding-right: 0;
+        padding-left: 0;
+    }
+
+    .sidenav-state:not(:checked) ~ .sidenav .sidenav-toggle {
+        align-self: center;
+        margin-right: 0;
+    }
+
+    .sidenav-state:not(:checked) ~ .sidenav .sidenav-toggle .icon {
+        transform: rotate(180deg);
+    }
+
+    .sidenav-state:checked ~ .sidenav {
+        z-index: 8;
+        width: 232px;
+        margin-right: -162px;
+        box-shadow: 6px 0 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .shell-main {
+        padding: 1.2rem 1rem 2rem;
+    }
+}
+
+/* ---------- search, list card, table ---------- */
+.toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    margin-bottom: 1rem;
+}
+
+.search-form {
+    flex: 1 1 280px;
+    max-width: 354px;
+    margin: 0;
+}
+
+.search-input {
+    padding: 0.65rem 0.9rem;
+}
+
+.list-card {
+    padding: 0.3rem 1.2rem 0.5rem;
+    border-radius: 14px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+.list-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.list-table th {
+    padding: 0.95rem 0.6rem 0.75rem;
+    border-bottom: 1px solid var(--light-gray);
+    color: var(--muted);
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.list-table td {
+    padding: 0.8rem 0.6rem;
+    border-bottom: 1px solid var(--light-gray);
+    vertical-align: middle;
+}
+
+.list-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.list-table td.table-empty {
+    padding: 2.2rem 0.6rem;
+    color: var(--muted);
+    text-align: center;
+}
+
+.org-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.org-chip {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 36px;
+    overflow: hidden;
+    border: 1px solid var(--light-gray);
+    border-radius: 8px;
+    background: var(--chip-bg);
+    color: var(--text);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.org-chip img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.row-actions form {
+    margin: 0;
+}
+
+.btn-chip {
+    display: inline-block;
+    padding: 0.32rem 0.7rem;
+    border: 1px solid var(--light-gray);
+    border-radius: 8px;
+    background: var(--chip-bg);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.btn-chip:hover {
+    border-color: var(--accent);
+}
+
+.btn-chip-danger {
+    border-color: transparent;
+    background: var(--error-bg);
+    color: var(--error-text);
+}
+
+.btn-chip-danger:hover {
+    border-color: var(--error-text);
+}
+
+.btn-danger {
+    border-color: transparent;
+    background: var(--danger-bg);
+    color: var(--danger-fg);
+}
+
+.btn-danger:hover {
+    filter: brightness(1.12);
+}
+
+/* status badges: green Approved/Open/Active, yellow Pending/Draft, red Rejected/Closed/Inactive, gray Left/Cancelled */
+.badge {
+    display: inline-block;
+    padding: 0.12rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.badge-green {
+    background: var(--success-bg);
+    color: var(--success-text);
+}
+
+.badge-yellow {
+    background: var(--warning-bg);
+    color: var(--warning-text);
+}
+
+.badge-red {
+    background: var(--error-bg);
+    color: var(--error-text);
+}
+
+.badge-gray {
+    background: var(--gray-bg);
+    color: var(--gray-text);
+}
+
+/* ---------- pagination ---------- */
+.pager-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    margin-top: 1rem;
+}
+
+.pager-info {
+    margin: 0;
+    color: var(--muted);
+}
+
+.pager {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.pager a,
+.pager span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    height: 38px;
+    padding: 0 0.75rem;
+    border: 1px solid var(--light-gray);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.pager a:hover {
+    border-color: var(--accent);
+}
+
+.pager .is-current {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--on-primary);
+    font-weight: 700;
+}
+
+.pager .is-disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.pager .pager-gap {
+    min-width: 0;
+    padding: 0 0.2rem;
+    border-color: transparent;
+}
+
+/* ---------- toast: a plain tinted bar with text only (X.3) ---------- */
+.toast-region {
+    position: fixed;
+    right: 1.5rem;
+    bottom: 1.5rem;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    max-width: min(380px, calc(100vw - 2rem));
+}
+
+.toast {
+    padding: 0.85rem 1.1rem;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.toast-success {
+    border-color: color-mix(in srgb, var(--success-text) 35%, transparent);
+    background: var(--success-bg);
+    color: var(--success-text);
+}
+
+.toast-error {
+    border-color: color-mix(in srgb, var(--error-text) 35%, transparent);
+    background: var(--error-bg);
+    color: var(--error-text);
+}
+
+/* the toast background must be solid on the dark theme, or the page shows through */
+.theme-super-admin .toast-success {
+    background: #12301F;
+}
+
+.theme-super-admin .toast-error {
+    background: #3A1519;
+}
+
+/* ---------- confirm modal ---------- */
+.confirm-dialog {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    padding: 1.4rem 1.5rem;
+    border: 1px solid var(--light-gray);
+    border-radius: 14px;
+    background: var(--white);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+
+.confirm-dialog h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.15rem;
+}
+
+.confirm-dialog p {
+    margin: 0;
+    color: var(--muted);
+}
+
+.confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.6rem;
+    margin-top: 1.25rem;
+}
+
+/* ---------- upload field ---------- */
+.upload-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.upload-drop {
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    margin: 0 !important;
+    padding: 1.1rem 1rem;
+    border: 2px dashed var(--light-gray);
+    border-radius: 10px;
+    color: var(--muted) !important;
+    font-weight: 400 !important;
+    text-align: center;
+    cursor: pointer;
+}
+
+.upload-drop:hover,
+.upload-drop.is-over,
+.upload-input:focus-visible + .upload-drop {
+    border-color: var(--accent);
+}
+
+.upload-title {
+    font-size: 1rem;
+}
+
+.upload-hint {
+    font-size: 0.85rem;
+}
+
+.upload-file {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.2rem 0;
+}
+
+.upload-badge {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--light-gray);
+    border-radius: 8px;
+    background: var(--chip-bg);
+    color: var(--text);
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.upload-meta {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.upload-meta strong {
+    overflow: hidden;
+    color: var(--text);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.upload-meta small {
+    color: var(--muted);
+}
+
+textarea.input {
+    min-height: 96px;
+    resize: vertical;
+}
+
+/* the hidden attribute must win over the display rule of the drop box */
+.upload-drop[hidden] {
+    display: none !important;
+}
+
+.welcome-card {
+    margin-bottom: 1.25rem;
+    padding: 1.1rem 1.4rem;
+    border-radius: 14px;
+}
+
+.welcome-card h1 {
+    margin: 0 0 0.2rem;
+    font-size: 1.5rem;
+}
+
+.welcome-card p {
+    margin: 0;
+    color: var(--muted);
+}
