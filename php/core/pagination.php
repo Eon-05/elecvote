@@ -112,3 +112,14 @@ function render_pager(array $p, string $path, array $query = []): void
     }
     echo '</div>';
 }
+
+// " AND (col LIKE ? OR col LIKE ?)" for a search text. Returns [sql, params]. An empty search gives ['', []]
+// the column names are written in the code, never taken from the request
+function list_search_clause(string $q, array $columns): array
+{
+    if ($q === '') {
+        return ['', []];
+    }
+    $parts = array_map(static fn (string $column): string => $column . " LIKE ? ESCAPE '!'", $columns);
+    return [' AND (' . implode(' OR ', $parts) . ')', array_fill(0, count($columns), list_like($q))];
+}

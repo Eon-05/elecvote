@@ -240,7 +240,7 @@
 
 .list-table th {
     padding: 0.95rem 0.6rem 0.75rem;
-    border-bottom: 1px solid var(--light-gray);
+    border-bottom: 1px solid var(--row-line);
     color: var(--muted);
     font-size: 0.92rem;
     font-weight: 600;
@@ -250,7 +250,7 @@
 
 .list-table td {
     padding: 0.8rem 0.6rem;
-    border-bottom: 1px solid var(--light-gray);
+    border-bottom: 1px solid var(--row-line);
     vertical-align: middle;
 }
 

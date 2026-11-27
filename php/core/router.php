@@ -66,6 +66,7 @@ function route_table(): array
         '/super-admin/voters'           => ['pages/super-admin/voters.php', ['super_admin']],
         '/super-admin/settings'         => ['pages/super-admin/settings.php', ['super_admin']],
         '/api/monitor-data'             => ['api/monitor-data.php', ['super_admin']],
+        '/api/dashboard-stats' => ['api/dashboard-stats.php', ['super_admin']],
 
         // Admin
         '/admin/dashboard'     => ['pages/admin/dashboard.php', ['admin']],

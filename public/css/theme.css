@@ -27,6 +27,8 @@
 
     --logo-color: #17366B;
     --header-h: 64px;
+    --card: var(--white);
+    --row-line: var(--light-gray);
     --on-primary: #FFFFFF;
     --input-bg: #FFFFFF;
     --input-border: #CBD5E1;
@@ -69,6 +71,9 @@
     --input-bg: #080D1A;
     --input-border: #263858;
     --chip-bg: #14264B;
+    --card: #111C35;
+    --header-bg: #111C35;
+    --header-fg: #F8FAFC;
     --danger-bg: #4B1219;
     --danger-fg: #FCA5A5;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
@@ -92,7 +97,11 @@
     --text: #172033;
     --muted: #52607A;
     --logo-color: #17366B;
-    --chip-bg: #E8EEF9;
+    --chip-bg: #FFFFFF;
+    --card: #DDE7F7;
+    --row-line: #C3D2EA;
+    --header-bg: #17366B;
+    --header-fg: #FFFFFF;
 }
 
 /* Voter: Arctic Blue. The sidebar is light, so buttons use the accent color */
@@ -106,7 +115,11 @@
     --text: #172033;
     --muted: #52607A;
     --logo-color: #2563EB;
-    --chip-bg: #EAF2FF;
+    --chip-bg: #FFFFFF;
+    --card: #E0EBF9;
+    --row-line: #C9DAF3;
+    --header-bg: #3566C0;
+    --header-fg: #FFFFFF;
     --side-bg: #EAF2FF;
     --side-hover: #D6E6FF;
     --side-active: #C4DAFF;
@@ -220,4 +233,33 @@
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
+}
+
+/* cards take the role's Card color. Inputs and modals stay white */
+.card {
+    background: var(--card);
+}
+
+/* role header: Super Admin dark, Admin navy, Voter blue (wireframes). Logo, name and profile only */
+.site-header.header-light {
+    background: var(--header-bg, var(--white));
+    border-bottom-color: var(--header-bg, var(--light-gray));
+}
+
+.header-light .header-brand,
+.header-light .header-brand:hover,
+.header-light .header-brand:focus {
+    color: var(--header-fg, var(--navy));
+}
+
+.theme-admin .site-header,
+.theme-voter .site-header {
+    --logo-color: #FFFFFF;
+}
+
+.theme-admin .header-profile,
+.theme-voter .header-profile {
+    border-color: transparent;
+    background: #FFFFFF;
+    color: #17366B;
 }

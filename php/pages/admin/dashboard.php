@@ -1,19 +1,23 @@
 <?php
-// temporary placeholder so log-in has a page to land on. Step 8 replaces this file
+// temporary Admin Dashboard: a welcome card, so the sidebar (with Log-out) is there. Step 8B-3 builds the real page
 
-$user = current_user();
-
-$page_title  = 'Admin Home';
+$page_title  = 'Dashboard';
 $theme_class = 'theme-admin';
-$stylesheets = ['public'];
+$stylesheets = ['app'];
 $show_header = true;
+$body_class  = 'has-sidebar';
+$active_menu = 'dashboard';
+$me = current_user();
 
 require ROOT_PATH . '/php/templates/header.php';
 ?>
-<main class="page-center">
-    <section class="center-card">
-        <h1>Welcome, <?= e($user['first_name']) ?></h1>
-        <p class="card-intro">You are logged in as an Admin. This page is a placeholder until Step 8.</p>
-    </section>
-</main>
+<div class="shell">
+<?php require ROOT_PATH . '/php/templates/sidebar.php'; ?>
+    <main class="shell-main">
+        <section class="card welcome-card">
+            <h1>Welcome back, <?= e($me['first_name']) ?></h1>
+            <p>Review applications, run your elections, and follow turnout.</p>
+        </section>
+    </main>
+</div>
 <?php require ROOT_PATH . '/php/templates/footer.php'; ?>

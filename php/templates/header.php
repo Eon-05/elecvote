@@ -19,10 +19,8 @@ try {
 $home_path = current_home_path();
 // role pages show messages as toasts, public pages keep the banners
 $use_toasts = $header_user !== null && $show_header && $header_variant === 'light';
-// the Super Admin header holds only the logo, the name and the profile (X.2)
-$is_super_admin = $header_user !== null && $header_user['role'] === 'super_admin' && $header_variant === 'light';
 
-// role pages (light header) also show the profile and a Home link
+// role pages (light header) show the profile. Home and Log-out are not in the header (Log-out is in the sidebar)
 $show_profile = $show_profile ?? ($header_user !== null && $header_variant === 'light');
 $settings_paths = [
     'super_admin' => '/super-admin/settings',
@@ -63,13 +61,9 @@ if ($header_user !== null) {
         <nav class="header-links" aria-label="Main">
 <?php if ($header_user !== null): ?>
 <?php if ($show_profile): ?>
-            <?php // profile photo comes in Step 9, until then the initials are shown ?>
+            <?php // profile photo comes in Step 9, until then the initials are shown. Role pages have Log-out in the sidebar ?>
             <a class="header-profile" href="<?= e($settings_paths[$header_user['role']] ?? '/') ?>" title="My profile" aria-label="My profile"><?= e($initials) ?></a>
-<?php if (!$is_super_admin): ?>
-            <a class="nav-link" href="<?= e($home_path) ?>">Home</a>
-<?php endif; ?>
-<?php endif; ?>
-<?php if (!$is_super_admin): ?>
+<?php else: ?>
             <form class="logout-form" method="post" action="/logout">
                 <?= csrf_field() ?>
                 <button class="btn-icon" type="submit" aria-label="Log-out" title="Log-out">
