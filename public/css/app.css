@@ -603,3 +603,174 @@ textarea.input {
     margin: 0;
     color: var(--muted);
 }
+
+/* ---------- Step 8B-1: tabs, dialogs, switch (shared by the Admin and Voter pages) ---------- */
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.6rem;
+    padding: 0.7rem 0.6rem 0;
+    border-bottom: 1px solid var(--row-line);
+}
+
+.tab {
+    padding: 0.6rem 0.1rem;
+    border-bottom: 3px solid transparent;
+    color: var(--muted);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.tab:hover {
+    color: var(--text);
+}
+
+.tab.is-active {
+    border-bottom-color: var(--primary);
+    color: var(--text);
+}
+
+.dialog {
+    width: min(560px, calc(100vw - 2rem));
+    max-height: calc(100vh - 2rem);
+    padding: 0;
+    overflow: auto;
+    border: 1px solid var(--light-gray);
+    border-radius: 14px;
+    background: #FFFFFF;
+    color: var(--text);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+
+.dialog::backdrop {
+    background: rgba(15, 23, 42, 0.55);
+}
+
+.dialog-body {
+    display: block;
+    margin: 0;
+    padding: 1.2rem 1.4rem 1.3rem;
+}
+
+.dialog-head {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 1rem;
+}
+
+.dialog-head h2 {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: 1.25rem;
+}
+
+.dialog-x {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--light-gray);
+    border-radius: 8px;
+    color: var(--primary);
+    font-size: 1.4rem;
+    line-height: 1;
+    text-decoration: none;
+}
+
+.dialog-x:hover {
+    border-color: var(--accent);
+}
+
+.dialog-note {
+    margin: 0 0 1rem;
+    padding: 0.65rem 0.9rem;
+    border-radius: 8px;
+    background: #F1F5FD;
+    color: var(--muted);
+}
+
+.dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.6rem;
+    margin-top: 1.1rem;
+}
+
+.file-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.file-list li {
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--light-gray);
+}
+
+.file-list li:last-child {
+    border-bottom: 0;
+}
+
+.file-list a {
+    color: var(--accent);
+    font-weight: 600;
+    word-break: break-all;
+}
+
+.theme-admin .file-list a {
+    color: var(--primary);
+}
+
+.switch-row {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin: 0.4rem 0 1rem;
+    cursor: pointer;
+}
+
+.switch-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.switch-track {
+    position: relative;
+    flex: none;
+    width: 42px;
+    height: 24px;
+    border-radius: 999px;
+    background: #94A3B8;
+    transition: background 0.15s ease;
+}
+
+.switch-track::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    transition: transform 0.15s ease;
+}
+
+.switch-input:checked + .switch-track {
+    background: var(--primary);
+}
+
+.switch-input:checked + .switch-track::after {
+    transform: translateX(18px);
+}
+
+.switch-input:focus-visible + .switch-track {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+}

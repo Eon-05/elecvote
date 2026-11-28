@@ -1,0 +1,60 @@
+/* Voter pages: the organization list */
+
+.toolbar-wide .search-form {
+    max-width: none;
+}
+
+.org-rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.org-row {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--row-line);
+}
+
+.org-row:last-child {
+    border-bottom: 0;
+}
+
+.org-row-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.org-row-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.org-row-sub {
+    color: var(--muted);
+    font-size: 0.92rem;
+}
+
+.org-row-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.6rem;
+}
+
+.org-row-actions form {
+    margin: 0;
+}
+
+.list-card > .table-empty {
+    margin: 0;
+    padding: 2.2rem 0.6rem;
+    color: var(--muted);
+    text-align: center;
+}
