@@ -133,21 +133,31 @@ function password_check_new(string $new, string $again, string $username, string
     return $errors;
 }
 
-// save the new hash, add it to the history, and keep only the last 3
+// save the new hash, add it to the history, and keep only the last 3. One transaction, so the history never misses a password
 function password_save(string $id_number, string $password): void
 {
     $hash = password_hash($password, PASSWORD_BCRYPT);
+    $pdo = db();
 
-    db_query('UPDATE users SET password_hash = ? WHERE id_number = ?', [$hash, $id_number]);
-    db_query('INSERT INTO password_history (id_number, password_hash) VALUES (?, ?)', [$id_number, $hash]);
-    // the extra select is needed because MySQL does not allow LIMIT directly inside IN
-    db_query(
-        'DELETE FROM password_history WHERE id_number = ? AND id NOT IN (
-            SELECT id FROM (
-                SELECT id FROM password_history WHERE id_number = ? ORDER BY id DESC LIMIT ' . PASSWORD_HISTORY_KEEP . '
-            ) AS newest)',
-        [$id_number, $id_number]
-    );
+    $pdo->beginTransaction();
+    try {
+        db_query('UPDATE users SET password_hash = ? WHERE id_number = ?', [$hash, $id_number]);
+        db_query('INSERT INTO password_history (id_number, password_hash) VALUES (?, ?)', [$id_number, $hash]);
+        // the extra select is needed because MySQL does not allow LIMIT directly inside IN
+        db_query(
+            'DELETE FROM password_history WHERE id_number = ? AND id NOT IN (
+                SELECT id FROM (
+                    SELECT id FROM password_history WHERE id_number = ? ORDER BY id DESC LIMIT ' . PASSWORD_HISTORY_KEEP . '
+                ) AS newest)',
+            [$id_number, $id_number]
+        );
+        $pdo->commit();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $e;
+    }
 }
 
 // SR-33, SR-34: tell the owner the password changed. The email never holds a password

@@ -27,6 +27,8 @@ $settings_paths = [
     'admin'       => '/admin/settings',
     'voter'       => '/voter/settings',
 ];
+// the bell is for Admin and Voter pages only (X.2)
+$show_bell = $show_profile && $header_user !== null && in_array($header_user['role'], ['admin', 'voter'], true);
 $initials = '';
 if ($header_user !== null) {
     $initials = mb_strtoupper(
@@ -49,6 +51,9 @@ if ($header_user !== null) {
 <?php foreach ($stylesheets as $sheet): ?>
     <link rel="stylesheet" href="<?= e(asset('/css/' . $sheet . '.css')) ?>">
 <?php endforeach; ?>
+<?php if ($show_bell): ?>
+    <script defer src="<?= e(asset('/js/notifications.js')) ?>"></script>
+<?php endif; ?>
 </head>
 <body class="<?= e(trim($theme_class . ' ' . $body_class)) ?>">
 <?php if ($show_header): ?>
@@ -61,8 +66,29 @@ if ($header_user !== null) {
         <nav class="header-links" aria-label="Main">
 <?php if ($header_user !== null): ?>
 <?php if ($show_profile): ?>
-            <?php // profile photo comes in Step 9, until then the initials are shown. Role pages have Log-out in the sidebar ?>
-            <a class="header-profile" href="<?= e($settings_paths[$header_user['role']] ?? '/') ?>" title="My profile" aria-label="My profile"><?= e($initials) ?></a>
+<?php if ($show_bell): ?>
+            <div class="notif" data-notifications>
+                <button class="btn-icon notif-button" type="button" id="notif-button" aria-label="Notifications" title="Notifications" aria-haspopup="true" aria-expanded="false" aria-controls="notif-panel">
+                    <svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                    <span class="notif-badge" id="notif-badge" hidden>0</span>
+                </button>
+                <div class="notif-panel" id="notif-panel" hidden>
+                    <div class="notif-head">
+                        <strong>Notifications</strong>
+                        <button class="link-button" type="button" id="notif-markall" hidden>Mark all as read</button>
+                    </div>
+                    <ul class="notif-list" id="notif-list"></ul>
+                    <p class="notif-empty" id="notif-empty" hidden>No notifications yet.</p>
+                </div>
+            </div>
+<?php endif; ?>
+            <a class="header-profile" href="<?= e($settings_paths[$header_user['role']] ?? '/') ?>" title="My profile" aria-label="My profile">
+<?php if (!empty($header_user['photo'])): ?>
+                <img src="/api/file?type=photo&amp;id=<?= e($header_user['id_number']) ?>&amp;v=<?= e(substr(md5($header_user['photo']), 0, 8)) ?>" alt="">
+<?php else: ?>
+                <?= e($initials) ?>
+<?php endif; ?>
+            </a>
 <?php else: ?>
             <form class="logout-form" method="post" action="/logout">
                 <?= csrf_field() ?>

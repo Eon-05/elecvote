@@ -1,11 +1,16 @@
 <?php
-// Admin settings. For now only the organization registration form (profile and password come in Step 9)
+// Admin settings: profile, change password (FR-21, FR-22), and the organization registration form
 require_once ROOT_PATH . '/php/core/membership.php';
+require_once ROOT_PATH . '/php/core/profile.php';
 require_once ROOT_PATH . '/php/templates/form-fields.php';
 
 $user = current_user();
 $ctx = admin_context($user);
 $org_id = (int) $ctx['org']['id'];
+
+// the photo and password forms (success redirects back here)
+$profile_state = profile_handle_post($user);
+$profile_row = profile_load($user['id_number']);
 
 $existing = org_fields_list($org_id);
 $locks = org_field_locks($org_id);
@@ -53,7 +58,7 @@ $left = MEMBER_FIELD_MAX - $visible_count;
 $page_title  = 'Settings';
 $theme_class = 'theme-admin';
 $stylesheets = ['app', 'admin'];
-$scripts     = ['dialogs', 'member-fields'];
+$scripts     = ['dialogs', 'member-fields', 'change-password'];
 $show_header = true;
 $body_class  = 'has-sidebar';
 $active_menu = 'settings';
@@ -64,9 +69,14 @@ require ROOT_PATH . '/php/templates/header.php';
     <main class="shell-main">
 <?php
 $card_title = 'Settings';
-$card_note  = 'Set up the registration form that voters fill in when they apply to this organization.';
+$card_note  = 'Your profile, password, and the organization registration form.';
 require ROOT_PATH . '/php/templates/org-card.php';
 ?>
+        <div class="settings-grid">
+        <div class="settings-col">
+<?php require ROOT_PATH . '/php/templates/settings-cards.php'; ?>
+        </div>
+        <div class="settings-col">
         <section class="card settings-card">
             <h2 class="panel-title">Organization registration form</h2>
 <?php if (isset($errors['form'])): ?>
@@ -124,6 +134,8 @@ require ROOT_PATH . '/php/templates/org-card.php';
                 <button class="btn btn-primary btn-block" type="submit">Save form</button>
             </form>
         </section>
+        </div>
+        </div>
     </main>
 </div>
 <?php require ROOT_PATH . '/php/templates/footer.php'; ?>
