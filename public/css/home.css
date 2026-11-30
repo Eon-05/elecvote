@@ -1,0 +1,109 @@
+/* Step 8B-3b: Admin dashboard and Voter home */
+.home-cards {
+    display: grid;
+    gap: 1.25rem;
+    margin-bottom: 1.25rem;
+    align-items: start;
+}
+
+.home-cards-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.home-cards-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.home-cards .result-card {
+    margin-bottom: 0;
+}
+
+.home-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 1.1rem 1.3rem;
+    border-radius: 14px;
+    color: var(--text);
+    text-decoration: none;
+}
+
+a.home-card:hover {
+    border-color: var(--accent);
+}
+
+.home-card-label {
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.home-card-value {
+    font-size: 2rem;
+    line-height: 1.2;
+}
+
+.home-card-detail {
+    color: var(--muted);
+}
+
+.home-split {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.home-split .result-card {
+    margin-bottom: 0;
+}
+
+.home-list {
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+}
+
+.home-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--row-line);
+}
+
+.home-list li:last-child {
+    border-bottom: 0;
+}
+
+.home-list-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.home-list-text a {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.home-list li.is-unread .home-list-text {
+    font-weight: 700;
+}
+
+@media (max-width: 1100px) {
+    .home-cards-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .home-cards-3,
+    .home-split {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 560px) {
+    .home-cards-4 {
+        grid-template-columns: 1fr;
+    }
+}

@@ -6,23 +6,25 @@
     if (filters) {
         var search = filters.querySelector('input[name="q"]');
         var timer = null;
-        var last = search.value;
-        if (search.value !== '') {
+        var last = search ? search.value : '';
+        if (search && search.value !== '') {
             search.focus();
             search.setSelectionRange(search.value.length, search.value.length);
         }
         filters.querySelectorAll('select, input[type="date"]').forEach(function (control) {
             control.addEventListener('change', function () { filters.requestSubmit(); });
         });
-        search.addEventListener('input', function () {
-            window.clearTimeout(timer);
-            timer = window.setTimeout(function () {
-                if (search.value !== last) {
-                    last = search.value;
-                    filters.requestSubmit();
-                }
-            }, 450);
-        });
+        if (search) {
+            search.addEventListener('input', function () {
+                window.clearTimeout(timer);
+                timer = window.setTimeout(function () {
+                    if (search.value !== last) {
+                        last = search.value;
+                        filters.requestSubmit();
+                    }
+                }, 450);
+            });
+        }
     }
 
     // election form: the Value list shows only the values of the chosen Member Field

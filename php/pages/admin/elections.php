@@ -573,7 +573,7 @@ $hidden .= '<input type="hidden" name="b_page" value="' . (int) $p['page'] . '">
                                             data-confirm-text="Voting ends now and cannot be reopened. You will be able to see the tallies."
                                             data-confirm-button="Close">Close</button>
                                     </form>
-                                    <span class="btn-chip is-disabled" aria-disabled="true">Turnout</span>
+                                    <a class="btn-chip" href="/admin/results?election=<?= $eid ?>">Turnout</a>
 <?php else: ?>
 <?php if (!$published): ?>
                                     <form method="post" action="/admin/elections">
@@ -584,7 +584,7 @@ $hidden .= '<input type="hidden" name="b_page" value="' . (int) $p['page'] . '">
                                             data-confirm-button="Publish">Publish</button>
                                     </form>
 <?php endif; ?>
-                                    <span class="btn-chip is-disabled" aria-disabled="true">Tallies</span>
+                                    <a class="btn-chip" href="/admin/results?election=<?= $eid ?>">Tallies</a>
 <?php endif; ?>
                                 </div>
                             </td>
