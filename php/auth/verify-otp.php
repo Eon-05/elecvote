@@ -104,30 +104,14 @@ require ROOT_PATH . '/php/templates/header.php';
     </section>
 <?php else: ?>
     <section class="center-card">
-        <?php require ROOT_PATH . '/php/templates/card-brand.php'; ?>
-        <h1>Verify your email</h1>
-        <p class="card-intro">We sent <?= e($code_word) ?> 6-digit code to <strong><?= e(mask_email($user['email'])) ?></strong>. It expires in 5 minutes.</p>
-
-        <form method="post" action="/verify-otp" id="otp-form" novalidate>
-            <?= csrf_field() ?>
-            <input type="hidden" name="action" value="verify">
-            <div class="field">
-                <label for="otp">Verification code <span class="required" aria-hidden="true">*</span></label>
-                <input class="input otp-input<?= $otp_error !== '' ? ' is-invalid' : '' ?>" type="text" id="otp" name="otp" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" aria-describedby="error-otp">
-                <p class="field-error" id="error-otp"><?= e($otp_error) ?></p>
-            </div>
-            <button class="btn btn-primary btn-block" type="submit" id="otp-submit">Verify</button>
-        </form>
-
-        <form method="post" action="/verify-otp" class="resend-form" id="resend-form">
-            <?= csrf_field() ?>
-            <input type="hidden" name="action" value="resend">
-            <p class="field-hint">Did not get the code? Check your spam folder, then resend.</p>
-            <button class="btn btn-outline btn-block" type="submit" id="resend-button" data-wait="<?= (int) $resend['wait'] ?>" data-locked="<?= $resend['limit_reached'] ? 'yes' : 'no' ?>"<?= $resend['limit_reached'] ? ' disabled' : '' ?>>Resend code</button>
-            <?php if ($resend['limit_reached']): ?>
-            <p class="field-hint">You have used all 3 resends. Try again in 15 minutes.</p>
-            <?php endif; ?>
-        </form>
+        <?php
+        $otp_path    = '/verify-otp';
+        $otp_title   = 'Verify Your Email';
+        $otp_email   = mask_email($user['email']);
+        $otp_purpose = '';
+        $otp_button  = 'Verify';
+        require ROOT_PATH . '/php/templates/otp-card.php';
+        ?>
     </section>
 <?php endif; ?>
 </main>

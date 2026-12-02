@@ -2,6 +2,7 @@
 // registration page and form handler (FR-1 to FR-4)
 
 require_once ROOT_PATH . '/php/templates/form-fields.php';
+require_once ROOT_PATH . '/php/templates/icons.php';
 
 // BR-22: an unverified registration older than one hour is removed, which frees its ID, username and email
 function remove_stale_registrations(): void
@@ -228,7 +229,6 @@ $page_title  = 'Register';
 $theme_class = 'theme-public';
 $stylesheets = ['public'];
 $scripts     = ['validation', 'register', 'privacy-modal'];
-$body_class  = 'page-fixed';
 $questions   = security_questions();
 
 // the wizard opens on the first step that has a server error
@@ -255,32 +255,29 @@ $strength_html = '<div class="strength" id="strength" data-level="none" aria-liv
 
 $captcha_html = '<div class="captcha-row">'
     . '<img class="captcha-image" id="captcha-image" src="/captcha" alt="CAPTCHA image" width="220" height="68">'
-    . '<button class="btn btn-outline btn-sm" type="button" id="captcha-refresh">New image</button></div>';
+    . '<button class="btn-refresh" type="button" id="captcha-refresh" title="New image" aria-label="New image">'
+    . ui_icon('refresh', 18) . '</button></div>';
 
 $username_html = '<p class="field-hint" id="username-status" aria-live="polite"></p>';
+
+$panel_heading = 'Your Voice Begins Here.';
+$panel_text    = 'Join ElecVote and become part of a more organized, secure, and accessible election experience.';
+$panel_cards   = [
+    ['shield', 'Verified Voter Access', 'Verify your email address to help protect your account and establish your voter access.'],
+    ['lock', 'Secure Account Protection', 'Security measures help safeguard your personal information and account.'],
+    ['users', 'Meaningful Participation', 'Connect with organizations and participate in elections for which you are eligible.'],
+];
 
 require ROOT_PATH . '/php/templates/header.php';
 ?>
 <main class="split">
-    <aside class="split-panel">
-        <img class="panel-watermark" src="/images/logo.svg" alt="" width="360" height="442" aria-hidden="true">
-        <div class="panel-logo">
-            <img src="/images/logo.svg" alt="" width="56" height="69">
-        </div>
-        <p class="panel-name">ElecVote</p>
-        <h2>One Account. Every Election.</h2>
-        <ul class="panel-points">
-            <li>Email code to verify your account</li>
-            <li>A secret ballot, always</li>
-            <li>Protected log-in with lockout and CAPTCHA</li>
-        </ul>
-    </aside>
+<?php require ROOT_PATH . '/php/templates/split-panel.php'; ?>
 
     <section class="split-form">
         <div class="form-card">
             <div class="form-head">
-                <h1>Create your account</h1>
-                <p class="form-intro">Fields marked <span class="required">*</span> are required.</p>
+                <h1>Create Your Account</h1>
+                <p class="form-intro">Register for ElecVote to connect with organizations and participate in elections.</p>
             </div>
 
             <ol class="stepper" id="stepper" aria-label="Registration steps">
@@ -308,6 +305,7 @@ require ROOT_PATH . '/php/templates/header.php';
                 <div class="wizard-body">
                 <fieldset class="wizard-step" data-step="1">
                     <legend class="sr-only">Personal information</legend>
+                    <h2 class="step-title">Step 1 &mdash; Personal Information</h2>
                     <div class="row-2">
                         <?php render_input('first_name', 'First name', $values, $errors, ['maxlength' => 50, 'autocomplete' => 'given-name']); ?>
                         <?php render_input('middle_name', 'Middle name', $values, $errors, ['optional' => true, 'maxlength' => 50, 'autocomplete' => 'additional-name']); ?>
@@ -332,6 +330,7 @@ require ROOT_PATH . '/php/templates/header.php';
 
                 <fieldset class="wizard-step" data-step="2">
                     <legend class="sr-only">Address</legend>
+                    <h2 class="step-title">Step 2 &mdash; Address</h2>
                     <?php render_input('address_street', 'Street', $values, $errors, ['maxlength' => 100, 'autocomplete' => 'address-line1']); ?>
                     <div class="row-2">
                         <?php render_input('address_barangay', 'Barangay', $values, $errors, ['maxlength' => 50]); ?>
@@ -348,6 +347,7 @@ require ROOT_PATH . '/php/templates/header.php';
 
                 <fieldset class="wizard-step" data-step="3">
                     <legend class="sr-only">Account &amp; security</legend>
+                    <h2 class="step-title">Step 3 &mdash; Account &amp; Security</h2>
                     <h3 class="subhead">Account</h3>
                     <div class="row-2">
                         <?php render_input('email', 'Email', $values, $errors, ['type' => 'email', 'maxlength' => 100, 'autocomplete' => 'email', 'hint' => 'We send your verification code here.']); ?>
@@ -370,6 +370,7 @@ require ROOT_PATH . '/php/templates/header.php';
 
                 <fieldset class="wizard-step" data-step="4">
                     <legend class="sr-only">Verification</legend>
+                    <h2 class="step-title">Step 4 &mdash; Verification</h2>
                     <?php render_input('captcha', 'Type the letters in the image', $values, $errors, ['maxlength' => 5, 'autocomplete' => 'off', 'before' => $captcha_html]); ?>
                     <div class="field">
                         <label class="check">
@@ -386,7 +387,7 @@ require ROOT_PATH . '/php/templates/header.php';
                     <button class="btn btn-primary wizard-next" type="button" id="wizard-next">Next</button>
                     <button class="btn btn-primary wizard-submit" type="submit" id="register-submit">Create account</button>
                 </div>
-                <p class="form-switch">Already have an account? <a href="/login">Log-in</a></p>
+                <p class="form-switch">Already have an account? <a href="/login">Log In</a></p>
             </form>
         </div>
     </section>
@@ -396,9 +397,12 @@ require ROOT_PATH . '/php/templates/header.php';
     <div class="modal-backdrop" data-close="modal"></div>
     <div class="modal-dialog">
         <div class="modal-header">
-            <div>
-                <h2 id="privacy-title">Privacy Notice</h2>
-                <p class="modal-subtitle">Data Privacy Act of 2012 (Republic Act No. 10173)</p>
+            <div class="modal-title-wrap">
+                <span class="modal-icon"><?= ui_icon('shield', 22) ?></span>
+                <div>
+                    <h2 id="privacy-title">Privacy Notice</h2>
+                    <p class="modal-subtitle">Data Privacy Act of 2012 (Republic Act No. 10173)</p>
+                </div>
             </div>
             <button class="modal-close" type="button" id="privacy-close" aria-label="Close">&times;</button>
         </div>

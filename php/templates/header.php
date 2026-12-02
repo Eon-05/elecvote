@@ -1,7 +1,7 @@
 <?php
 // top of every page: head, the header (only when the page asks for it) and flash messages
 // pages set $page_title, $theme_class, $stylesheets, and optionally:
-//   $show_header (true on the landing page), $header_variant ('dark' or 'light'), $body_class
+//   $show_header (true on the landing page), $header_variant ('dark' or 'light'), $body_class, $header_sections
 
 $page_title     = $page_title ?? 'ElecVote';
 $theme_class    = $theme_class ?? 'theme-public';
@@ -9,6 +9,8 @@ $stylesheets    = $stylesheets ?? ['public'];
 $show_header    = $show_header ?? false;
 $header_variant = $header_variant ?? 'light';
 $body_class     = $body_class ?? '';
+// links to sections of the same page, shown between the brand and the buttons (landing page)
+$header_sections = $header_sections ?? [];
 
 // a database problem must not stop the error page from showing
 try {
@@ -17,8 +19,8 @@ try {
     $header_user = null;
 }
 $home_path = current_home_path();
-// role pages show messages as toasts, public pages keep the banners
-$use_toasts = $header_user !== null && $show_header && $header_variant === 'light';
+// every page shows messages as toasts. Public pages add a close button (js/toast.js), role pages use js/ui.js
+$role_toasts = $header_user !== null && $show_header && $header_variant === 'light';
 
 // role pages (light header) show the profile. Home and Log-out are not in the header (Log-out is in the sidebar)
 $show_profile = $show_profile ?? ($header_user !== null && $header_variant === 'light');
@@ -57,12 +59,19 @@ if ($header_user !== null) {
 </head>
 <body class="<?= e(trim($theme_class . ' ' . $body_class)) ?>">
 <?php if ($show_header): ?>
-<header class="site-header header-<?= e($header_variant) ?>">
+<header class="site-header header-<?= e($header_variant) ?><?= $header_sections ? ' header-has-sections' : '' ?>">
     <div class="header-inner">
         <a class="header-brand" href="<?= e($home_path) ?>">
             <span class="logo-mark" aria-hidden="true"></span>
             <span class="brand-name">ElecVote</span>
         </a>
+<?php if ($header_sections): ?>
+        <nav class="header-sections" aria-label="Page sections">
+<?php foreach ($header_sections as [$section_href, $section_label]): ?>
+            <a href="<?= e($section_href) ?>"><?= e($section_label) ?></a>
+<?php endforeach; ?>
+        </nav>
+<?php endif; ?>
         <nav class="header-links" aria-label="Main">
 <?php if ($header_user !== null): ?>
 <?php if ($show_profile): ?>
@@ -98,21 +107,23 @@ if ($header_user !== null) {
             </form>
 <?php endif; ?>
 <?php else: ?>
+            <a class="btn btn-login btn-sm" href="/login">Log In</a>
             <a class="btn btn-register btn-sm" href="/register">Register</a>
-            <a class="btn btn-login btn-sm" href="/login">Log-in</a>
 <?php endif; ?>
         </nav>
     </div>
 </header>
 <?php endif; ?>
-<?php if ($use_toasts): ?>
 <div class="toast-region" id="toast-region" aria-live="polite">
 <?php foreach (flash_get() as $flash): ?>
-    <div class="toast toast-<?= e($flash['type'] === 'success' ? 'success' : 'error') ?>" role="status"><?= e($flash['message']) ?></div>
+<?php $toast_type = $flash['type'] === 'success' ? 'success' : 'error'; ?>
+<?php if ($role_toasts): ?>
+    <div class="toast toast-<?= e($toast_type) ?>" role="status"><?= e($flash['message']) ?></div>
+<?php else: ?>
+    <div class="toast toast-<?= e($toast_type) ?>" role="status">
+        <span class="toast-text"><?= e($flash['message']) ?></span>
+        <button class="toast-close" type="button" aria-label="Close message">&times;</button>
+    </div>
+<?php endif; ?>
 <?php endforeach; ?>
 </div>
-<?php else: ?>
-<?php foreach (flash_get() as $flash): ?>
-<div class="flash flash-<?= e($flash['type']) ?>" role="alert"><?= e($flash['message']) ?></div>
-<?php endforeach; ?>
-<?php endif; ?>

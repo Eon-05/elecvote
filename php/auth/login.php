@@ -2,6 +2,7 @@
 // log-in step 1: username, password and CAPTCHA (FR-5, FR-7 to FR-9)
 
 require_once ROOT_PATH . '/php/templates/form-fields.php';
+require_once ROOT_PATH . '/php/templates/icons.php';
 
 $values = ['username' => ''];
 $errors = [];
@@ -91,42 +92,38 @@ if ($lock_seconds > 0) {
 $show_forgot = $session_failures >= FORGOT_AFTER_FAILURES
     || ($key !== '' && login_failed_count($key) >= FORGOT_AFTER_FAILURES);
 
-$page_title  = 'Log-in';
+$page_title  = 'Log In';
 $theme_class = 'theme-public';
 $stylesheets = ['public'];
 $scripts     = ['login'];
-$body_class  = 'page-fixed';
 
 $password_html = '<label class="check show-password" for="show-password">'
     . '<input type="checkbox" id="show-password"><span>Show password</span></label>';
 
 $captcha_html = '<div class="captcha-row">'
     . '<img class="captcha-image" id="captcha-image" src="/captcha" alt="CAPTCHA image" width="220" height="68">'
-    . '<button class="btn btn-outline btn-sm" type="button" id="captcha-refresh">New image</button></div>';
+    . '<button class="btn-refresh" type="button" id="captcha-refresh" title="New image" aria-label="New image">'
+    . ui_icon('refresh', 18) . '</button></div>';
+
+$panel_heading = 'Your Organization. Your Elections. Your Voice.';
+$panel_text    = 'Stay connected with your organization and access your election activities through ElecVote.';
+$panel_cards   = [
+    ['users', 'Stay Connected', 'Access your organization and membership information.'],
+    ['shield', 'Participate with Confidence', 'Take part in elections for which you are eligible.'],
+    ['chart', 'Stay Informed', 'Keep track of your election activities and published results.'],
+];
 
 require ROOT_PATH . '/php/templates/header.php';
 ?>
 <main class="split">
-    <aside class="split-panel">
-        <img class="panel-watermark" src="/images/logo.svg" alt="" width="360" height="442" aria-hidden="true">
-        <div class="panel-logo">
-            <img src="/images/logo.svg" alt="" width="56" height="69">
-        </div>
-        <p class="panel-name">ElecVote</p>
-        <h2>Welcome back.</h2>
-        <ul class="panel-points">
-            <li>A one-time code is emailed on every log-in</li>
-            <li>CAPTCHA and account lockout protect your account</li>
-            <li>Your ballot stays secret, always</li>
-        </ul>
-    </aside>
+<?php require ROOT_PATH . '/php/templates/split-panel.php'; ?>
 
     <section class="split-form">
         <div class="form-card login-card">
             <div class="form-head">
-                <h1>Log-in</h1>
+                <h1>Welcome Back.</h1>
             </div>
-            <p class="form-intro">Enter your username and password. We then email you a code.</p>
+            <p class="form-intro">Log in to your ElecVote account to continue.</p>
 
             <form id="login-form" method="post" action="/login" data-lock-seconds="<?= (int) $lock_seconds ?>" novalidate>
                 <?= csrf_field() ?>
@@ -141,11 +138,11 @@ require ROOT_PATH . '/php/templates/header.php';
                 <?php render_input('password', 'Password', $values, $errors, ['type' => 'password', 'maxlength' => 64, 'autocomplete' => 'current-password', 'after' => $password_html]); ?>
                 <?php render_input('captcha', 'Type the letters in the image', $values, $errors, ['maxlength' => 5, 'autocomplete' => 'off', 'before' => $captcha_html]); ?>
 
-                <button class="btn btn-primary btn-block" type="submit" id="login-submit"<?= $lock_seconds > 0 ? ' disabled' : '' ?>>Log-in</button>
 <?php if ($show_forgot): ?>
-                <p class="form-switch"><a href="/forgot-password">Forgot Password? Reset Here</a></p>
+                <p class="form-forgot"><a href="/forgot-password">Forgot Password? Reset Here</a></p>
 <?php endif; ?>
-                <p class="form-switch">No account yet? <a href="/register">Register</a></p>
+                <button class="btn btn-primary btn-block" type="submit" id="login-submit"<?= $lock_seconds > 0 ? ' disabled' : '' ?>>Log In</button>
+                <p class="form-switch">Don’t have an account? <a href="/register">Register</a></p>
             </form>
         </div>
     </section>

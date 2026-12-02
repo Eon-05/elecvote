@@ -3,6 +3,7 @@
 
 require_once ROOT_PATH . '/php/core/password.php';
 require_once ROOT_PATH . '/php/templates/form-fields.php';
+require_once ROOT_PATH . '/php/templates/icons.php';
 
 // the code was not accepted in this session: the page cannot be opened by typing the URL
 $state = reset_state();
@@ -59,6 +60,7 @@ require ROOT_PATH . '/php/templates/header.php';
 <main class="page-center">
     <section class="center-card">
         <?php require ROOT_PATH . '/php/templates/card-brand.php'; ?>
+        <span class="card-icon"><?= ui_icon('lock', 22) ?></span>
         <h1>Change password</h1>
         <p class="card-intro">Choose a new password. You cannot use one of your last 3 passwords.</p>
 

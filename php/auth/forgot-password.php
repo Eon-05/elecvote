@@ -3,6 +3,7 @@
 
 require_once ROOT_PATH . '/php/core/password.php';
 require_once ROOT_PATH . '/php/templates/form-fields.php';
+require_once ROOT_PATH . '/php/templates/icons.php';
 
 $is_post = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
 $action = $is_post ? post_text('action') : '';
@@ -151,13 +152,15 @@ $scripts     = ['forgot-password'];
 
 $captcha_html = '<div class="captcha-row">'
     . '<img class="captcha-image" id="captcha-image" src="/captcha" alt="CAPTCHA image" width="220" height="68">'
-    . '<button class="btn btn-outline btn-sm" type="button" id="captcha-refresh">New image</button></div>';
+    . '<button class="btn-refresh" type="button" id="captcha-refresh" title="New image" aria-label="New image">'
+    . ui_icon('refresh', 18) . '</button></div>';
 
 require ROOT_PATH . '/php/templates/header.php';
 ?>
 <main class="page-center">
     <section class="center-card reset-card">
         <?php require ROOT_PATH . '/php/templates/card-brand.php'; ?>
+        <span class="card-icon"><?= ui_icon('key', 22) ?></span>
 <?php if ($state === null): ?>
         <h1>Forgot password</h1>
         <p class="card-intro">Enter your username. You will answer your security questions, then we email you a code.</p>
