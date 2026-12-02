@@ -173,7 +173,7 @@ if ($mode === 'list') {
 
 if ($mode === 'edit') {
     $admins = db_all(
-        'SELECT user_id, first_name, family_name, email FROM v_org_admins WHERE organization_id = ? ORDER BY family_name, first_name',
+        'SELECT user_id, first_name, family_name, email, (SELECT photo FROM users WHERE id_number = user_id) AS photo FROM v_org_admins WHERE organization_id = ? ORDER BY family_name, first_name',
         [$org['id']]
     );
 
@@ -184,7 +184,7 @@ if ($mode === 'edit') {
     if (mb_strlen($u, 'UTF-8') >= 2) {
         $like = list_like($u);
         $candidates = db_all(
-            "SELECT u.id_number, u.first_name, u.family_name, u.role
+            "SELECT u.id_number, u.first_name, u.family_name, u.role, u.photo
              FROM users u
              WHERE u.email_verified = 1 AND u.status = 'active' AND u.role IN ('voter', 'admin')
                AND u.id_number NOT IN (SELECT user_id FROM organization_admins WHERE organization_id = ?)
@@ -265,7 +265,7 @@ require ROOT_PATH . '/php/templates/header.php';
                     <div class="form-alert" role="alert"><?= e($errors['form']) ?></div>
 <?php endif; ?>
                     <?php render_input('name', 'Name', $values, $errors, ['maxlength' => 100, 'placeholder' => 'Organization name', 'autocomplete' => 'off']); ?>
-                    <?php render_textarea('description', 'Description', $values, $errors, ['optional' => true, 'maxlength' => 1000, 'placeholder' => 'Short description']); ?>
+                    <?php render_textarea('description', 'Description', $values, $errors, ['no_marker' => true, 'maxlength' => 1000, 'placeholder' => 'Short description']); ?>
 <?php if ($mode === 'edit' && !empty($org['logo'])): ?>
                     <div class="org-cell current-logo"><?php org_page_chip($org); ?><span class="field-hint">Current logo. It stays unless you choose a new image.</span></div>
 <?php endif; ?>
@@ -289,7 +289,7 @@ require ROOT_PATH . '/php/templates/header.php';
                 <h2 class="panel-title">Admins of this organization</h2>
 <?php foreach ($admins as $admin): ?>
                 <div class="person-row">
-                    <span class="person-avatar"><?= e(mb_strtoupper(mb_substr($admin['first_name'], 0, 1, 'UTF-8') . mb_substr($admin['family_name'], 0, 1, 'UTF-8'), 'UTF-8')) ?></span>
+                    <?= person_avatar($admin['user_id'], $admin['photo']) ?>
                     <span class="person-text"><strong><?= e($admin['first_name'] . ' ' . $admin['family_name']) ?></strong><small><?= e($admin['email']) ?></small></span>
                     <form method="post" action="<?= e($base) ?>">
                         <?= csrf_field() ?>
@@ -313,7 +313,7 @@ require ROOT_PATH . '/php/templates/header.php';
                 </form>
 <?php foreach ($candidates as $person): ?>
                 <div class="person-row">
-                    <span class="person-avatar"><?= e(mb_strtoupper(mb_substr($person['first_name'], 0, 1, 'UTF-8'), 'UTF-8')) ?></span>
+                    <?= person_avatar($person['id_number'], $person['photo']) ?>
                     <span class="person-text"><strong><?= e($person['first_name'] . ' ' . $person['family_name']) ?></strong><small><?= $person['role'] === 'admin' ? 'Admin of another organization' : 'Verified voter' ?> &middot; <?= e($person['id_number']) ?></small></span>
                     <form method="post" action="<?= e($base) ?>">
                         <?= csrf_field() ?>

@@ -275,3 +275,902 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* =====================================================================
+   Super Admin redesign (wireframes "Super Admin Navy").
+   Everything below is scoped to .theme-super-admin, so the Admin, Voter
+   and public pages are not changed.
+   ===================================================================== */
+.theme-super-admin {
+    --off-white: #0B1127;
+    --light-gray: #2A3A62;
+    --row-line: #223355;
+    --card: #121C37;
+    --input-bg: #0A1124;
+    --input-border: #4B5F96;
+    --chip-bg: #14204A;
+    --side-bg: #080D20;
+    --side-border: #1E2A44;
+    --side-hover: #121B38;
+    --side-active: #20294A;
+    --side-bar: #A6B4FB;
+    --edge: #364679;
+    background: #0B1127;
+}
+
+/* ---------- header ---------- */
+.theme-super-admin .site-header.header-light {
+    background: linear-gradient(90deg, #132042 0%, #111B36 50%, #0F1932 100%);
+    border-bottom: 1px solid #273655;
+    box-shadow: none;
+}
+
+.theme-super-admin .header-profile {
+    width: 40px;
+    height: 40px;
+    border: 1.5px solid #657AB9;
+    background: #263A77;
+    color: #FFFFFF;
+}
+
+.theme-super-admin .header-profile:hover {
+    border-color: #A6B4FB;
+}
+
+/* ---------- sidebar ---------- */
+.theme-super-admin .sidenav {
+    padding: 1.1rem 0;
+    background: #080D20;
+    border-right: 1px solid #1E2A44;
+}
+
+.theme-super-admin .sidenav-link {
+    position: relative;
+    width: auto;
+    margin: 0 0.75rem 0.3rem;
+    padding: 0.62rem 0.9rem;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    color: #DCE3F5;
+    font-weight: 400;
+}
+
+.theme-super-admin .sidenav-form .sidenav-link {
+    width: calc(100% - 1.5rem);
+}
+
+.theme-super-admin .sidenav-link:hover {
+    background: #121B38;
+    color: #FFFFFF;
+}
+
+.theme-super-admin .sidenav-link.is-active {
+    border-color: #36447A;
+    background: linear-gradient(90deg, #20294A, #1B2447);
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+/* the lavender marker sits on the very edge of the sidebar */
+.theme-super-admin .sidenav-link.is-active::before {
+    content: "";
+    position: absolute;
+    left: -0.8rem;
+    top: 10%;
+    width: 4px;
+    height: 80%;
+    border-radius: 0 4px 4px 0;
+    background: #A6B4FB;
+}
+
+.theme-super-admin .sidenav-link.is-active .icon {
+    color: #A6B4FB;
+}
+
+.theme-super-admin .sidenav-divider {
+    margin: 0.7rem 1rem;
+    background: #273854;
+}
+
+.theme-super-admin .sidenav-toggle {
+    width: 36px;
+    height: 36px;
+    margin-right: 1rem;
+    border: 1px solid #3A4A80;
+    border-radius: 10px;
+    background: #0F1830;
+    color: #DCE3F5;
+}
+
+.theme-super-admin .sidenav-toggle:hover {
+    border-color: #A6B4FB;
+}
+
+.theme-super-admin .sidenav-state:checked ~ .sidenav .sidenav-link {
+    margin-right: 0.6rem;
+    margin-left: 0.6rem;
+    padding-right: 0;
+    padding-left: 0;
+}
+
+.theme-super-admin .sidenav-state:checked ~ .sidenav .sidenav-form .sidenav-link {
+    width: calc(100% - 1.2rem);
+}
+
+.theme-super-admin .sidenav-state:checked ~ .sidenav .sidenav-link.is-active::before {
+    left: -0.65rem;
+}
+
+/* ---------- page titles and cards ---------- */
+.theme-super-admin .page-title {
+    color: #FFFFFF;
+    font-size: 1.75rem;
+    font-weight: 800;
+}
+
+.theme-super-admin .page-note {
+    color: #B4C0DD;
+}
+
+.theme-super-admin .card {
+    border: 1px solid #2A3A62;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #14213F 0%, #0F1A34 100%);
+    box-shadow: 0 8px 24px rgba(2, 6, 20, 0.35);
+}
+
+.theme-super-admin .welcome-card {
+    position: relative;
+    border-color: #364679;
+    background: linear-gradient(90deg, #1C2A57 0%, #132040 55%, #101A38 100%);
+}
+
+.theme-super-admin .welcome-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 14%;
+    width: 3px;
+    height: 72%;
+    border-radius: 0 3px 3px 0;
+    background: #A6B4FB;
+}
+
+.theme-super-admin .welcome-card h1 {
+    color: #FFFFFF;
+    font-weight: 800;
+}
+
+.theme-super-admin .welcome-card p {
+    color: #C3CDE6;
+}
+
+/* ---------- dashboard cards ---------- */
+.theme-super-admin .sa-card {
+    border-color: #2A3853;
+    border-top-color: #5B6BA6;
+}
+
+.theme-super-admin .sa-icon {
+    width: 52px;
+    height: 52px;
+    border: 1px solid #364B86;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #2A3C75, #1B2852);
+    color: #B9C4FF;
+}
+
+.theme-super-admin .sa-label {
+    color: #CBD4EC;
+    font-size: 0.9rem;
+}
+
+.theme-super-admin .sa-value {
+    color: #FFFFFF;
+    font-size: 2.1rem;
+    font-weight: 800;
+}
+
+.theme-super-admin .sa-detail {
+    color: #B4C0DD;
+}
+
+.theme-super-admin .sa-arrow {
+    color: #B9C4FF;
+    font-size: 0.85rem;
+}
+
+.theme-super-admin .sa-card:has(.sa-link):hover {
+    border-color: #A6B4FB;
+}
+
+.theme-super-admin .sa-card.is-error {
+    border-color: #E0485A;
+}
+
+.theme-super-admin .sa-error {
+    color: #FF8A98;
+}
+
+.theme-super-admin .sa-skel {
+    background: linear-gradient(90deg, #1E2C5A, #27386E);
+}
+
+/* ---------- buttons ---------- */
+.theme-super-admin .btn {
+    border-radius: 9px;
+}
+
+.theme-super-admin .btn-primary {
+    border-color: transparent;
+    background: #A6B4FB;
+    color: #0B1228;
+    font-weight: 700;
+    box-shadow: 0 4px 14px rgba(166, 180, 251, 0.28);
+}
+
+.theme-super-admin .btn-primary:hover {
+    background: #C0CAFF;
+}
+
+.theme-super-admin .btn-outline {
+    border: 1px solid #566C9D;
+    background: #0F1830;
+    color: #FFFFFF;
+}
+
+.theme-super-admin .btn-outline:hover {
+    border-color: #A6B4FB;
+    background: #162244;
+}
+
+.theme-super-admin .btn-chip {
+    padding: 0.36rem 0.8rem;
+    border: 1px solid #566C9D;
+    border-radius: 8px;
+    background: #121D3C;
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+.theme-super-admin .btn-chip:hover {
+    border-color: #A6B4FB;
+    background: #18264D;
+}
+
+.theme-super-admin .btn-chip-danger {
+    border-color: #723B4E;
+    background: #3A1326;
+    color: #FFB4C0;
+}
+
+.theme-super-admin .btn-chip-danger:hover {
+    border-color: #FF8A98;
+}
+
+.theme-super-admin .btn-danger {
+    border: 1px solid #723B4E;
+    background: #3A1326;
+    color: #FFB4C0;
+}
+
+/* ---------- inputs ---------- */
+.theme-super-admin .field label,
+.theme-super-admin .filter-label {
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+.theme-super-admin .required {
+    color: #FF8A98;
+}
+
+.theme-super-admin .optional {
+    color: #B4C0DD;
+    font-size: 0.9rem;
+    font-weight: 400;
+}
+
+.theme-super-admin .input {
+    border: 1px solid #4B5F96;
+    border-radius: 9px;
+    background: #0A1124;
+    color: #FFFFFF;
+}
+
+.theme-super-admin .input::placeholder {
+    color: #AEBAD8;
+    opacity: 0.85;
+}
+
+.theme-super-admin .input:hover {
+    border-color: #6B80B8;
+}
+
+.theme-super-admin .input:focus {
+    border-color: #A6B4FB;
+    outline: 3px solid rgba(166, 180, 251, 0.28);
+}
+
+.theme-super-admin .input.is-invalid {
+    border-color: #FF8A98;
+}
+
+.theme-super-admin .field-error {
+    color: #FF9AA6;
+}
+
+.theme-super-admin .field-hint {
+    color: #B4C0DD;
+}
+
+.theme-super-admin .form-alert {
+    background: #3A1326;
+    color: #FFB4C0;
+}
+
+.theme-super-admin select.input option {
+    background: #0A1124;
+    color: #FFFFFF;
+}
+
+.theme-super-admin .search-form {
+    max-width: 382px;
+}
+
+.theme-super-admin .search-input {
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+}
+
+/* ---------- tables ---------- */
+.theme-super-admin .list-card {
+    padding: 1.1rem 1.1rem 0.4rem;
+    border-color: #2A3A62;
+    border-radius: 16px;
+}
+
+.theme-super-admin .list-table {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.theme-super-admin .list-table th {
+    padding: 0.8rem 0.9rem;
+    border-bottom: 0;
+    background: #1F2C4F;
+    color: #E1E8FA;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.theme-super-admin .list-table th:first-child {
+    border-radius: 9px 0 0 9px;
+}
+
+.theme-super-admin .list-table th:last-child {
+    border-radius: 0 9px 9px 0;
+}
+
+.theme-super-admin .list-table td {
+    padding: 0.85rem 0.9rem;
+    border-bottom: 1px solid #223355;
+    color: #FFFFFF;
+}
+
+.theme-super-admin .list-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.theme-super-admin .list-table td.table-empty {
+    color: #B4C0DD;
+}
+
+/* ---------- circular logos and profile pictures ---------- */
+.theme-super-admin .org-cell {
+    gap: 0.8rem;
+}
+
+.theme-super-admin .org-chip {
+    width: 44px;
+    height: 44px;
+    border: 1.5px solid #3B4F8F;
+    border-radius: 50%;
+    background: #23376A;
+    color: #FFFFFF;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.theme-super-admin .person-avatar {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    overflow: hidden;
+    border: 1.5px solid #4B5FA6;
+    border-radius: 50%;
+    background: #2A3A75;
+    color: #C7D0FF;
+}
+
+.theme-super-admin .person-avatar img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.theme-super-admin .person-row {
+    padding: 0.8rem 0;
+    border-bottom-color: #223355;
+}
+
+.theme-super-admin .person-text strong {
+    font-weight: 500;
+}
+
+.theme-super-admin .person-text small {
+    color: #B4C0DD;
+}
+
+.theme-super-admin .current-logo {
+    margin-bottom: 0.9rem;
+}
+
+/* ---------- status badges (dot, tinted, outlined) ---------- */
+.theme-super-admin .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.14rem 0.7rem;
+    border: 1px solid transparent;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.theme-super-admin .badge::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.theme-super-admin .badge-green {
+    border-color: #0A3F2D;
+    background: #0D2E25;
+    color: #6EE7A0;
+}
+
+.theme-super-admin .badge-red {
+    border-color: #723B4E;
+    background: #3A1326;
+    color: #FF8A98;
+}
+
+.theme-super-admin .badge-yellow {
+    border-color: #6B5320;
+    background: #33260F;
+    color: #FCD34D;
+}
+
+.theme-super-admin .badge-gray {
+    border-color: #3A4A70;
+    background: #1B2848;
+    color: #CBD5E1;
+}
+
+/* ---------- pagination ---------- */
+.theme-super-admin .pager a,
+.theme-super-admin .pager span {
+    border: 1px solid #3A4A80;
+    border-radius: 9px;
+    background: #131E3C;
+    color: #FFFFFF;
+}
+
+.theme-super-admin .pager a:hover {
+    border-color: #A6B4FB;
+}
+
+.theme-super-admin .pager .is-current {
+    border-color: #A6B4FB;
+    background: #A6B4FB;
+    color: #0B1228;
+    box-shadow: 0 3px 10px rgba(166, 180, 251, 0.3);
+}
+
+.theme-super-admin .pager .pager-gap {
+    border-color: transparent;
+    background: transparent;
+}
+
+/* ---------- toasts and confirm modal ---------- */
+.theme-super-admin .toast {
+    border-radius: 10px;
+}
+
+.theme-super-admin .toast-success {
+    border-color: #367A61;
+    background: #0F342C;
+    color: #D6F5E6;
+}
+
+.theme-super-admin .toast-error {
+    border-color: #8A3C55;
+    background: #3E1526;
+    color: #FFD0D8;
+}
+
+.theme-super-admin .confirm-dialog {
+    border: 1px solid #4B5F96;
+    background: #0F1A34;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+.theme-super-admin .confirm-dialog h2 {
+    color: #FFFFFF;
+    font-weight: 700;
+}
+
+.theme-super-admin .confirm-dialog p {
+    color: #C3CDE6;
+}
+
+.theme-super-admin .modal-backdrop {
+    background: rgba(4, 8, 20, 0.7);
+}
+
+/* ---------- upload field ---------- */
+.theme-super-admin .upload-drop {
+    border: 1.5px dashed #4B5F96;
+    border-radius: 10px;
+    background: transparent;
+    color: #C3CDE6 !important;
+}
+
+.theme-super-admin .upload-title {
+    color: #D5DCF2;
+}
+
+.theme-super-admin .upload-hint {
+    color: #B4C0DD;
+}
+
+.theme-super-admin .upload-badge {
+    border-color: #3B4F8F;
+    background: #14204A;
+    color: #FFFFFF;
+}
+
+/* ---------- organization form ---------- */
+.theme-super-admin .panel {
+    padding: 1.3rem 1.4rem;
+    border-radius: 14px;
+}
+
+.theme-super-admin .panel-title {
+    margin-bottom: 1rem;
+    color: #FFFFFF;
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.theme-super-admin .panel-subtitle {
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+.theme-super-admin .panel-note {
+    color: #B4C0DD;
+}
+
+.theme-super-admin .assign-search .search-input {
+    border-radius: 10px;
+}
+
+.theme-super-admin .form-buttons .btn {
+    padding: 0.5rem 1rem;
+    font-size: 0.95rem;
+}
+
+/* ---------- Security Monitor ---------- */
+.theme-super-admin .stat-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.9rem;
+}
+
+.theme-super-admin .stat-card {
+    padding: 0.9rem 1rem;
+    border: 1px solid #2A3A62;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #14213F 0%, #0F1A34 100%);
+}
+
+.theme-super-admin .stat-label {
+    color: #CBD4EC;
+    font-size: 0.85rem;
+}
+
+.theme-super-admin .stat-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: 0.3rem;
+}
+
+.theme-super-admin .stat-value {
+    margin: 0;
+    color: #FFFFFF;
+    font-size: 1.55rem;
+    font-weight: 800;
+}
+
+.theme-super-admin .stat-icon {
+    flex: none;
+    color: #B9C4FF;
+}
+
+.theme-super-admin .chart-box {
+    height: 220px;
+}
+
+.theme-super-admin .panel .table-wrap {
+    padding: 0.5rem 1rem 0.3rem;
+    border: 1px solid #2A3A62;
+    border-radius: 12px;
+    background: #0F1A34;
+}
+
+.theme-super-admin .data-table {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.theme-super-admin .data-table th {
+    padding: 0.7rem 0.9rem;
+    border-bottom: 0;
+    background: #1F2C4F;
+    color: #E1E8FA;
+    font-size: 0.85rem;
+}
+
+.theme-super-admin .data-table th:first-child {
+    border-radius: 8px 0 0 8px;
+}
+
+.theme-super-admin .data-table th:last-child {
+    border-radius: 0 8px 8px 0;
+}
+
+.theme-super-admin .data-table td {
+    padding: 0.75rem 0.9rem;
+    border-bottom: 1px solid #223355;
+    color: #FFFFFF;
+    vertical-align: middle;
+}
+
+.theme-super-admin .data-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.theme-super-admin .cell-note {
+    color: #B4C0DD;
+}
+
+.theme-super-admin .event-name {
+    font-family: inherit;
+    font-size: inherit;
+}
+
+.theme-super-admin .filters {
+    grid-template-columns: 1fr 1fr 1.7fr 1.4fr 1.4fr auto;
+    gap: 0.9rem;
+    align-items: end;
+    margin-bottom: 1rem;
+}
+
+.theme-super-admin .filters .field {
+    margin-bottom: 0;
+}
+
+.theme-super-admin .filters .field label {
+    margin-bottom: 0.4rem;
+    color: #C3CDE6;
+    font-size: 0.85rem;
+    font-weight: 400;
+}
+
+.theme-super-admin .filter-clear-cell .btn {
+    max-width: 6.6rem;
+    padding: 0.45rem 0.6rem;
+    font-size: 0.85rem;
+    line-height: 1.2;
+}
+
+@media (max-width: 1250px) {
+    .theme-super-admin .stat-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 1100px) {
+    .theme-super-admin .filters {
+        grid-template-columns: 1fr 1fr 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .theme-super-admin .stat-grid,
+    .theme-super-admin .filters {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+/* ---------- Settings ---------- */
+.theme-super-admin .settings-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+}
+
+.theme-super-admin .profile-top {
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.1rem;
+}
+
+.theme-super-admin .profile-avatar {
+    width: 78px;
+    height: 78px;
+    border: 1.5px solid #657AB9;
+    background: #263A77;
+    color: #FFFFFF;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.theme-super-admin .profile-photo-form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.8rem;
+}
+
+.theme-super-admin .profile-photo-form .upload-field {
+    margin: 0;
+}
+
+.theme-super-admin .profile-photo-form .upload-field > label:not(.upload-drop) {
+    display: none;
+}
+
+.theme-super-admin .profile-photo-form .upload-field {
+    flex: 0 1 auto;
+}
+
+/* the dashed box is the Upload photo button, the hint sits under it */
+.theme-super-admin .profile-photo-form .upload-drop {
+    align-items: flex-start;
+    gap: 0.45rem;
+    padding: 0;
+    border: 0;
+}
+
+.theme-super-admin .profile-photo-form .upload-title {
+    padding: 0.7rem 1.5rem;
+    border: 1.5px dashed #4B5F96;
+    border-radius: 9px;
+}
+
+.theme-super-admin .profile-photo-form .upload-drop:hover .upload-title {
+    border-color: #A6B4FB;
+}
+
+.theme-super-admin .profile-details div {
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #223355;
+}
+
+.theme-super-admin .profile-details div:last-child {
+    border-bottom: 0;
+}
+
+.theme-super-admin .profile-details dt {
+    width: 10rem;
+    color: #B4C0DD;
+}
+
+.theme-super-admin .profile-details dd {
+    color: #FFFFFF;
+}
+
+.theme-super-admin .strength-row {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin-top: 0.55rem;
+}
+
+.theme-super-admin .strength-row .strength-meter {
+    flex: 1;
+    height: 8px;
+    margin: 0;
+    background: #1F2C5A;
+    border-radius: 0;
+    /* three separate pills */
+    -webkit-mask: linear-gradient(90deg, #000 0 31%, transparent 31% 34.5%, #000 34.5% 65.5%, transparent 65.5% 69%, #000 69% 100%);
+    mask: linear-gradient(90deg, #000 0 31%, transparent 31% 34.5%, #000 34.5% 65.5%, transparent 65.5% 69%, #000 69% 100%);
+}
+
+.theme-super-admin .strength-row .field-hint {
+    margin: 0;
+    min-width: 4.5rem;
+}
+
+.theme-super-admin #strength-label:empty::before {
+    content: "Strength";
+}
+
+.theme-super-admin .strength-meter[data-level="weak"]::after {
+    background: #FF6B7D;
+}
+
+.theme-super-admin .strength-meter[data-level="medium"]::after {
+    background: #FBBF24;
+}
+
+.theme-super-admin .strength-meter[data-level="strong"]::after {
+    background: #4ADE80;
+}
+
+/* Show password has a visible checkbox; the button sits at the right end of the same row */
+.theme-super-admin .form-actions-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: auto;
+    padding-top: 0.6rem;
+}
+
+.theme-super-admin .form-actions-row .check {
+    align-items: center;
+    margin: 0;
+    color: #C3CDE6;
+    cursor: pointer;
+}
+
+.theme-super-admin .form-actions-row .check input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: #A6B4FB;
+}
+
+/* both Settings cards are as tall as the taller one */
+.theme-super-admin .settings-grid {
+    align-items: stretch;
+}
+
+.theme-super-admin .settings-grid .settings-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.theme-super-admin .change-form-fill {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+}
+
+/* welcome card: name, role, description */
+.theme-super-admin .welcome-role {
+    margin: 0 0 0.35rem;
+    color: #A6B4FB;
+    font-weight: 600;
+}

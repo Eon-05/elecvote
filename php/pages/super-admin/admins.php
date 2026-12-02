@@ -31,7 +31,8 @@ $q = list_search_text();
 $count = db_one('SELECT COUNT(*) AS total FROM v_org_admins WHERE 1 = 1' . $clause, $params);
 $p = paginate((int) $count['total']);
 $rows = db_all(
-    'SELECT organization_id, organization_name, user_id, first_name, family_name, email, user_status, assigned_at
+    'SELECT organization_id, organization_name, user_id, first_name, family_name, email, user_status, assigned_at,
+            (SELECT photo FROM users WHERE id_number = user_id) AS photo
      FROM v_org_admins WHERE 1 = 1' . $clause . '
      ORDER BY family_name, first_name, organization_name LIMIT ' . (int) $p['per_page'] . ' OFFSET ' . (int) $p['offset'],
     $params
@@ -50,7 +51,7 @@ require ROOT_PATH . '/php/templates/header.php';
 <?php require ROOT_PATH . '/php/templates/sidebar.php'; ?>
     <main class="shell-main">
         <h1 class="page-title">Admins</h1>
-        <p class="page-note">One row per Admin and organization. Assign Admins from the organization page.</p>
+        <p class="page-note">One row per Admin and organization. Assign and remove Admins from the organization page.</p>
 
         <div class="toolbar">
             <?php render_search($base, $q, 'Search admins'); ?>
@@ -63,7 +64,7 @@ require ROOT_PATH . '/php/templates/header.php';
                     <tbody>
 <?php foreach ($rows as $row): ?>
                         <tr>
-                            <td><?= e($row['first_name'] . ' ' . $row['family_name']) ?></td>
+                            <td><div class="org-cell"><?= person_avatar($row['user_id'], $row['photo']) ?><span><?= e($row['first_name'] . ' ' . $row['family_name']) ?></span></div></td>
                             <td><?= e($row['email']) ?></td>
                             <td><?= e($row['organization_name']) ?></td>
                             <td><span class="badge <?= $row['user_status'] === 'active' ? 'badge-green' : 'badge-red' ?>"><?= $row['user_status'] === 'active' ? 'Active' : 'Inactive' ?></span></td>

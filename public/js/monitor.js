@@ -116,20 +116,33 @@
             const styles = getComputedStyle(document.body);
             const accent = styles.getPropertyValue('--accent').trim() || '#3B82F6';
             const muted = styles.getPropertyValue('--muted').trim() || '#475569';
+            // lavender to blue bars (wireframe), drawn once the chart area is known
+            const barGradient = function (context) {
+                const area = context.chart.chartArea;
+                if (!area) {
+                    return accent;
+                }
+                const gradient = context.chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
+                gradient.addColorStop(0, '#A5B4FC');
+                gradient.addColorStop(1, '#6677DD');
+                return gradient;
+            };
             chart = new Chart(chartCanvas, {
                 type: 'bar',
                 data: {
                     labels: hourly.labels,
-                    datasets: [{ label: 'Failed log-ins', data: hourly.counts, backgroundColor: accent, borderRadius: 3 }]
+                    datasets: [{ label: 'Failed log-ins', data: hourly.counts, backgroundColor: barGradient, borderRadius: { topLeft: 4, topRight: 4 }, borderSkipped: false, maxBarThickness: 32 }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
                     animation: false,
+                    categoryPercentage: 1,
+                    barPercentage: 0.66,
                     plugins: { legend: { display: false } },
                     scales: {
-                        x: { grid: { display: false }, ticks: { color: muted, maxRotation: 0, autoSkip: true } },
-                        y: { beginAtZero: true, ticks: { color: muted, precision: 0 } }
+                        x: { grid: { display: false }, border: { color: '#263858' }, ticks: { display: false } },
+                        y: { beginAtZero: true, grid: { display: false }, border: { display: false }, ticks: { display: false, precision: 0 } }
                     }
                 }
             });
@@ -155,7 +168,7 @@
             row.appendChild(makeElement('td', item.ip));
             row.appendChild(makeElement('td', String(item.failures)));
             const blocked = document.createElement('td');
-            blocked.appendChild(item.blocked ? badge('Yes', 'badge-red') : badge('No', 'badge-gray'));
+            blocked.appendChild(item.blocked ? badge('Yes', 'badge-red') : badge('No', 'badge-green'));
             row.appendChild(blocked);
             topIpsBody.appendChild(row);
         });
@@ -251,7 +264,7 @@
             renderTopIps(data.top_ips);
             renderFlags(data.flags);
             renderEvents(data.events);
-            updatedText.textContent = 'Updated ' + data.generated_at + ' (Philippine time). Refreshes every 60 seconds.';
+            updatedText.textContent = 'Updated ' + data.generated_at + ' (Philippine time). Refreshes every 60 seconds. Read-only.';
         } catch (problem) {
             if (myRequest === requestCount) {
                 showError('The latest data could not be loaded. Trying again in 60 seconds.');

@@ -112,3 +112,12 @@ function org_admin_remove(string $actor, int $org_id, string $user_id): ?string
     log_event('ADMIN_REMOVED', null, $actor, 'user: ' . $user_id . ', organization: ' . $org_id);
     return null;
 }
+
+// round picture for the Super Admin lists: the photo when there is one, else a person icon
+function person_avatar(?string $id_number, ?string $photo): string
+{
+    if ($photo !== null && $photo !== '' && $id_number !== null) {
+        return '<span class="person-avatar"><img src="/api/file?type=photo&amp;id=' . e($id_number) . '&amp;v=' . e(substr(md5($photo), 0, 8)) . '" alt="" loading="lazy"></span>';
+    }
+    return '<span class="person-avatar"><svg class="icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" fill="currentColor" stroke="none"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" fill="currentColor" stroke="none"/></svg></span>';
+}

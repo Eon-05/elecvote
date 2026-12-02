@@ -51,38 +51,45 @@
     --primary: #A5B4FC;
     --primary-hover: #C7D2FE;
     --accent: #A5B4FC;
-    --secondary: #14264B;
-    --white: #111C35;
-    --off-white: #080D1A;
-    --light-gray: #263858;
+    --secondary: #1E2B4E;
+    --white: #121D3B;
+    --off-white: #0A1026;
+    --light-gray: #2A3A5E;
     --navy: #F8FAFC;
     --text: #F8FAFC;
     --muted: #A3B1CC;
     --success-text: #86EFAC;
-    --success-bg: rgba(22, 163, 74, 0.2);
+    --success-bg: #0F332B;
     --error-text: #FCA5A5;
-    --error-bg: rgba(220, 38, 38, 0.22);
+    --error-bg: #43162A;
     --warning-text: #FCD34D;
     --warning-bg: rgba(217, 119, 6, 0.22);
     --gray-text: #CBD5E1;
     --gray-bg: rgba(148, 163, 184, 0.18);
     --logo-color: #F8FAFC;
     --on-primary: #0B1228;
-    --input-bg: #080D1A;
-    --input-border: #263858;
-    --chip-bg: #14264B;
-    --card: #111C35;
-    --header-bg: #111C35;
+    --input-bg: #08142B;
+    --input-border: #2A3A5E;
+    --chip-bg: #162343;
+    --card: #131E3C;
+    --row-line: #1C2B4D;
+    --header-bg: #121F41;
     --header-fg: #F8FAFC;
-    --danger-bg: #4B1219;
-    --danger-fg: #FCA5A5;
+    --danger-bg: #3A1326;
+    --danger-fg: #E9AAAD;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-    --side-bg: #0B1228;
-    --side-hover: #14264B;
-    --side-active: #172B57;
-    --side-bar: #A5B4FC;
+    --side-bg: #080E22;
+    --side-hover: #141C38;
+    --side-active: #1E2748;
+    --side-bar: #A6B2FD;
     --side-text: #F8FAFC;
-    --side-border: #263858;
+    --side-border: #1E2A44;
+    /* gradients from the wireframes */
+    --grad-card: linear-gradient(180deg, #132042 0%, #0F1934 100%);
+    --grad-hero: linear-gradient(90deg, #1B2C5C 0%, #101A35 100%);
+    --grad-header: linear-gradient(90deg, #15234A 0%, #0F1934 100%);
+    --grad-btn: linear-gradient(180deg, #B5C0FE 0%, #A5B4FC 100%);
+    --grad-icon: linear-gradient(180deg, #27386C 0%, #1D2C58 100%);
     color-scheme: dark;
 }
 
@@ -262,4 +269,30 @@
     border-color: transparent;
     background: #FFFFFF;
     color: #17366B;
+}
+
+/* Super Admin wireframe look: gradient header, cards and primary button */
+.theme-super-admin .site-header.header-light {
+    background: var(--grad-header);
+    border-bottom-color: #283753;
+}
+
+.theme-super-admin .card {
+    border-color: #283753;
+    background: var(--grad-card);
+}
+
+.theme-super-admin .btn-primary {
+    border-color: transparent;
+    background: var(--grad-btn);
+    box-shadow: 0 0 14px rgba(165, 180, 252, 0.28);
+}
+
+.theme-super-admin .btn-primary:hover {
+    filter: brightness(1.06);
+}
+
+.theme-super-admin .header-profile {
+    border-color: #3D4A78;
+    background: #1E3160;
 }

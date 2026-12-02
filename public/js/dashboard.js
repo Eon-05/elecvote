@@ -13,7 +13,7 @@
     // text of the detail line and of the empty state for each card
     var texts = {
         organizations:  { detail: function (d) { return d.active + ' active'; }, empty: 'No organizations yet' },
-        admins:         { detail: function (d) { return d.active + ' active accounts'; }, empty: 'No Admins yet' },
+        admins:         { detail: function (d) { return d.active + ' assigned'; }, empty: 'No Admins yet' },
         voters:         { detail: function (d) { return d.active + ' active accounts'; }, empty: 'No voters yet' },
         open_elections: { detail: function (d) { return d.in_period + ' within voting period'; }, empty: 'No open elections' }
     };

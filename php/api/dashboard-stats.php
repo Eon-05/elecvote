@@ -29,7 +29,8 @@ $dashboard_data = [
     // Admin accounts (BR-2: an assigned Admin always has the Admin role)
     'admins' => dashboard_count(static function (): array {
         $row = db_one("SELECT COUNT(*) AS total, COALESCE(SUM(status = 'active'), 0) AS active FROM users WHERE role = 'admin' AND email_verified = 1");
-        return ['total' => (int) $row['total'], 'active' => (int) $row['active']];
+        $assigned = db_one('SELECT COUNT(DISTINCT user_id) AS assigned FROM organization_admins');
+        return ['total' => (int) $row['total'], 'active' => (int) $row['active'], 'assigned' => (int) $assigned['assigned']];
     }),
     'voters' => dashboard_count(static function (): array {
         $row = db_one("SELECT COUNT(*) AS total, COALESCE(SUM(status = 'active'), 0) AS active FROM users WHERE role = 'voter' AND email_verified = 1");

@@ -3,6 +3,7 @@
 // Verified Voter and Admin accounts are listed. A deactivated account cannot log in (BR-19)
 
 require_once ROOT_PATH . '/php/core/pagination.php';
+require_once ROOT_PATH . '/php/core/organizations.php';
 
 $actor = current_user()['id_number'];
 $base  = '/super-admin/voters';
@@ -36,7 +37,7 @@ $where = " WHERE email_verified = 1 AND role IN ('voter', 'admin')" . $clause;
 $count = db_one('SELECT COUNT(*) AS total FROM users' . $where, $params);
 $p = paginate((int) $count['total']);
 $rows = db_all(
-    'SELECT id_number, first_name, family_name, email, username, role, status FROM users' . $where . '
+    'SELECT id_number, first_name, family_name, email, username, role, status, photo FROM users' . $where . '
      ORDER BY family_name, first_name LIMIT ' . (int) $p['per_page'] . ' OFFSET ' . (int) $p['offset'],
     $params
 );
@@ -68,7 +69,7 @@ require ROOT_PATH . '/php/templates/header.php';
 <?php foreach ($rows as $row): ?>
                         <tr>
                             <td><?= e($row['id_number']) ?></td>
-                            <td><?= e($row['first_name'] . ' ' . $row['family_name']) ?><?= $row['role'] === 'admin' ? ' <span class="badge badge-gray">Admin</span>' : '' ?></td>
+                            <td><div class="org-cell"><?= person_avatar($row['id_number'], $row['photo']) ?><span><?= e($row['first_name'] . ' ' . $row['family_name']) ?><?= $row['role'] === 'admin' ? ' <span class="badge badge-gray">Admin</span>' : '' ?></span></div></td>
                             <td><?= e($row['email']) ?></td>
                             <td><?= e($row['username']) ?></td>
                             <td><span class="badge <?= $row['status'] === 'active' ? 'badge-green' : 'badge-red' ?>"><?= $row['status'] === 'active' ? 'Active' : 'Inactive' ?></span></td>
