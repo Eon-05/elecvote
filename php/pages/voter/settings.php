@@ -9,7 +9,7 @@ $profile_row = profile_load($user['id_number']);
 $page_title  = 'Settings';
 $theme_class = 'theme-voter';
 $stylesheets = ['app', 'voter'];
-$scripts     = ['change-password'];
+$scripts     = ['dialogs', 'change-password', 'voter'];
 $show_header = true;
 $body_class  = 'has-sidebar';
 $active_menu = 'settings';
@@ -19,8 +19,8 @@ require ROOT_PATH . '/php/templates/header.php';
 <?php require ROOT_PATH . '/php/templates/sidebar.php'; ?>
     <main class="shell-main">
         <h1 class="page-title">Settings</h1>
-        <p class="page-note">Your profile and your password.</p>
-        <div class="settings-stack">
+        <p class="page-note">Your profile and password.</p>
+        <div class="settings-grid">
 <?php require ROOT_PATH . '/php/templates/settings-cards.php'; ?>
         </div>
     </main>

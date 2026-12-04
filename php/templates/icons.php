@@ -1,7 +1,7 @@
 <?php
 // small inline icons for the public pages (all drawn the same way: 24 grid, stroke only)
 
-function ui_icon(string $name, int $size = 22): string
+function ui_icon(string $name, int $size = 22, string $class = ''): string
 {
     $paths = [
         'shield'   => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/>',
@@ -14,10 +14,13 @@ function ui_icon(string $name, int $size = 22): string
         'users'    => '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
         'refresh'  => '<path d="M21 12a9 9 0 1 1-3-6.7"/><polyline points="21 3 21 9 15 9"/>',
         'arrow-left' => '<line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>',
+        'eye'      => '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>',
+        'eye-off'  => '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>',
         'logout'   => '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
     ];
 
     $body = $paths[$name] ?? '';
-    return '<svg class="icon" viewBox="0 0 24 24" width="' . $size . '" height="' . $size
+    $extra = $class !== '' ? ' ' . $class : '';
+    return '<svg class="icon' . $extra . '" viewBox="0 0 24 24" width="' . $size . '" height="' . $size
         . '" aria-hidden="true" focusable="false">' . $body . '</svg>';
 }

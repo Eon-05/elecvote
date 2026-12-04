@@ -8,10 +8,10 @@
         var timer = null;
         var last = search ? search.value : '';
         if (search && search.value !== '') {
-            search.focus();
+            search.focus({preventScroll: true});
             search.setSelectionRange(search.value.length, search.value.length);
         }
-        filters.querySelectorAll('select, input[type="date"]').forEach(function (control) {
+        filters.querySelectorAll('select, input[type="date"], input[data-picker-text]').forEach(function (control) {
             control.addEventListener('change', function () { filters.requestSubmit(); });
         });
         if (search) {
@@ -49,4 +49,51 @@
         field.addEventListener('change', function () { sync(true); });
         sync(false);
     }
+
+    // date boxes: the calendar button opens the browser picker and writes the choice as text
+    document.querySelectorAll('[data-picker]').forEach(function (wrap) {
+        var kind = wrap.getAttribute('data-picker');
+        var text = wrap.querySelector('[data-picker-text]');
+        var native = wrap.querySelector('[data-picker-native]');
+        var open = wrap.querySelector('[data-picker-open]');
+        if (!text || !native || !open) {
+            return;
+        }
+        var shape = kind === 'date' ? /^\d{4}-\d{2}-\d{2}$/ : /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+        open.addEventListener('click', function () {
+            var typed = text.value.trim().replace(' ', 'T');
+            if (shape.test(typed)) {
+                native.value = typed;
+            }
+            if (typeof native.showPicker === 'function') {
+                try { native.showPicker(); } catch (error) { native.focus(); }
+            } else {
+                native.focus();
+            }
+        });
+        native.addEventListener('change', function () {
+            if (native.value === '') {
+                return;
+            }
+            text.value = native.value.replace('T', ' ');
+            text.dispatchEvent(new Event('input', {bubbles: true}));
+            text.dispatchEvent(new Event('change', {bubbles: true}));
+        });
+    });
+
+    // a submit button outside its form (Save draft in the page head) is locked on submit too
+    document.querySelectorAll('button[type="submit"][form]').forEach(function (button) {
+        var form = document.getElementById(button.getAttribute('form'));
+        if (!form) {
+            return;
+        }
+        form.addEventListener('submit', function () {
+            window.setTimeout(function () { button.disabled = true; }, 0);
+        });
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted) {
+                button.disabled = false;
+            }
+        });
+    });
 })();

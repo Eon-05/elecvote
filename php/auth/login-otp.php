@@ -89,7 +89,7 @@ require ROOT_PATH . '/php/templates/header.php';
         $otp_path    = '/login-otp';
         $otp_title   = 'Verify Your Identity';
         $otp_email   = mask_email($user['email']);
-        $otp_purpose = ' to log you in';
+        $otp_instruction = 'Enter the code below to complete your login.';
         $otp_button  = 'Verify and Log In';
         require ROOT_PATH . '/php/templates/otp-card.php';
         ?>

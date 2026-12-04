@@ -54,7 +54,7 @@
         document.body.classList.remove('modal-open');
         pending = null;
         if (opener && document.body.contains(opener)) {
-            opener.focus();
+            opener.focus({ preventScroll: true });
         }
         opener = null;
     }
@@ -68,7 +68,7 @@
         opener = button;
         modal.hidden = false;
         document.body.classList.add('modal-open');
-        cancelButton.focus();
+        cancelButton.focus({ preventScroll: true });
     }
 
     if (modal && okButton && cancelButton) {
@@ -121,6 +121,31 @@
         });
     }
 
+    // ---------- keep the scroll position after an action ----------
+    // a button on a list posts the form and the page reloads at the top. The position is saved before
+    // the post and put back when the same page opens again, so the page does not jump
+    var SCROLL_KEY = 'elecvote-scroll';
+    try {
+        var saved = JSON.parse(window.sessionStorage.getItem(SCROLL_KEY) || 'null');
+        window.sessionStorage.removeItem(SCROLL_KEY);
+        if (saved && saved.path === window.location.pathname && typeof saved.y === 'number') {
+            window.scrollTo(0, saved.y);
+        }
+    } catch (e) {
+        // storage can be blocked, the page then opens at the top as before
+    }
+    document.addEventListener('submit', function (event) {
+        var form = event.target;
+        if (!form || (form.method || '').toLowerCase() !== 'post') {
+            return;
+        }
+        try {
+            window.sessionStorage.setItem(SCROLL_KEY, JSON.stringify({ path: window.location.pathname, y: window.scrollY }));
+        } catch (e) {
+            // ignore
+        }
+    }, true);
+
     // ---------- list search: send the form a moment after typing stops ----------
     Array.prototype.forEach.call(document.querySelectorAll('input[data-autosubmit]'), function (input) {
         var timer = null;
@@ -128,7 +153,7 @@
 
         // after the page reloads with a search, put the cursor back at the end of the box
         if (input.value !== '') {
-            input.focus();
+            input.focus({ preventScroll: true });
             input.setSelectionRange(input.value.length, input.value.length);
         }
 

@@ -71,9 +71,9 @@ require ROOT_PATH . '/php/templates/header.php';
             <?php render_input('password', 'New password', [], $errors, [
                 'type' => 'password', 'maxlength' => 64, 'autocomplete' => 'new-password',
                 'hint' => '8 to 64 characters, with at least 3 of: lowercase letters, uppercase letters, numbers, and symbols.',
-                'after' => $strength_html . $show_html,
+                'after' => $strength_html,
             ]); ?>
-            <?php render_input('password2', 'Re-enter new password', [], $errors, ['type' => 'password', 'maxlength' => 64, 'autocomplete' => 'new-password']); ?>
+            <?php render_input('password2', 'Re-enter new password', [], $errors, ['type' => 'password', 'maxlength' => 64, 'autocomplete' => 'new-password', 'after' => $show_html]); ?>
 
             <button class="btn btn-primary btn-block" type="submit" id="change-submit">Change password</button>
         </form>

@@ -88,7 +88,7 @@ require ROOT_PATH . '/php/templates/header.php';
         $otp_path    = '/reset-otp';
         $otp_title   = 'Verify Your Identity';
         $otp_email   = mask_email($user['email']);
-        $otp_purpose = ' to reset your password';
+        $otp_instruction = 'Enter the code below to reset your password.';
         $otp_button  = 'Verify';
         require ROOT_PATH . '/php/templates/otp-card.php';
         ?>

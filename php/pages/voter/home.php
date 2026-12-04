@@ -1,6 +1,17 @@
 <?php
 // Voter home: my organizations, open elections, and notifications (X.2.4)
 require_once ROOT_PATH . '/php/core/voting.php';
+require_once ROOT_PATH . '/php/core/organizations.php';
+require_once ROOT_PATH . '/php/templates/voter-icons.php';
+
+// title and organization name for an application result message
+function home_note_parts(string $message): array
+{
+    if (preg_match('/^Your application to (.+) was (approved|rejected)\.$/u', $message, $found)) {
+        return ['Application ' . $found[2], $found[1]];
+    }
+    return [$message, ''];
+}
 
 $user = current_user();
 $uid = $user['id_number'];
@@ -14,7 +25,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 }
 
 $orgs = db_all(
-    "SELECT o.id, o.name, o.status AS org_status, m.status
+    "SELECT o.id, o.name, o.logo, o.status AS org_status, m.status, m.member_id, m.applied_at
      FROM memberships m JOIN organizations o ON o.id = m.organization_id
      WHERE m.user_id = ? AND m.status IN ('pending', 'approved', 'rejected')
      ORDER BY m.applied_at DESC, m.id DESC LIMIT 5",
@@ -30,11 +41,10 @@ $open = db_all(
 $notes = db_all('SELECT id, message, link, is_read, created_at FROM notifications WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT 5', [$uid]);
 $unread = (int) (db_one('SELECT COUNT(*) AS n FROM notifications WHERE user_id = ? AND is_read = 0', [$uid])['n'] ?? 0);
 
-$status_badge = ['approved' => 'badge-green', 'pending' => 'badge-yellow', 'rejected' => 'badge-red'];
-
 $page_title  = 'Home';
 $theme_class = 'theme-voter';
 $stylesheets = ['app', 'voter', 'vote', 'home'];
+$scripts     = ['voter'];
 $show_header = true;
 $body_class  = 'has-sidebar';
 $active_menu = 'home';
@@ -44,21 +54,35 @@ require ROOT_PATH . '/php/templates/header.php';
 <?php require ROOT_PATH . '/php/templates/sidebar.php'; ?>
     <main class="shell-main">
         <section class="card welcome-card">
-            <h1>Welcome, <?= e($user['first_name']) ?></h1>
-            <p>Join your organizations, then vote in their open elections.</p>
+            <h1>Welcome back, <?= current_user()['first_name'] ?>!</h1>
+            <p><strong>Voter</strong></p>
+            <p>Stay informed, explore your organization's elections, cast your vote securely, and make your voice count.</p>
         </section>
 
         <div class="home-cards home-cards-3">
             <section class="card result-card">
-                <h2 class="panel-title">My organizations</h2>
+                <div class="card-head">
+                    <span class="card-head-icon"><?= vicon('building', 20) ?></span>
+                    <h2>My organizations</h2>
+                </div>
 <?php if ($orgs === []): ?>
                 <p class="mf-note">You have not applied to an organization yet.</p>
 <?php endif; ?>
                 <ul class="home-list">
 <?php foreach ($orgs as $row): ?>
                     <li>
-                        <span class="home-list-text"><?= e($row['name']) ?><?= $row['org_status'] !== 'active' ? ' <small class="muted-text">(inactive)</small>' : '' ?></span>
-                        <span class="badge <?= e($status_badge[$row['status']] ?? 'badge-gray') ?>"><?= e(ucfirst($row['status'])) ?></span>
+                        <span class="org-chip">
+<?php if (!empty($row['logo'])): ?>
+                            <img src="/api/file?type=logo&amp;id=<?= (int) $row['id'] ?>" alt="">
+<?php else: ?>
+                            <?= e(org_initials($row['name'])) ?>
+<?php endif; ?>
+                        </span>
+                        <span class="home-list-text">
+                            <strong><?= e($row['name']) ?></strong>
+                            <small class="muted-text"><?= $row['status'] === 'approved' ? 'Member ID ' . e($row['member_id']) : 'Applied ' . e(date('M j', strtotime($row['applied_at']))) ?><?= $row['org_status'] !== 'active' ? ' &middot; Inactive' : '' ?></small>
+                        </span>
+                        <?= voter_badge($row['status'], ucfirst($row['status'])) ?>
                     </li>
 <?php endforeach; ?>
                 </ul>
@@ -66,18 +90,24 @@ require ROOT_PATH . '/php/templates/header.php';
             </section>
 
             <section class="card result-card">
-                <h2 class="panel-title">Open elections</h2>
+                <div class="card-head">
+                    <span class="card-head-icon"><?= vicon('ballot', 20) ?></span>
+                    <h2>Open elections</h2>
+                </div>
 <?php if ($open === []): ?>
                 <p class="mf-note">No open elections right now.</p>
 <?php endif; ?>
                 <ul class="home-list">
 <?php foreach ($open as $row): ?>
                     <li>
-                        <span class="home-list-text"><strong><?= e($row['name']) ?></strong><small class="muted-text"><?= e($row['org_name']) ?></small></span>
+                        <span class="home-list-text">
+                            <strong><?= e($row['name']) ?></strong>
+                            <small class="muted-text">Ends <?= e(date('M j, g:i A', strtotime($row['end_at']))) ?></small>
+                        </span>
 <?php if ($row['receipt_ref'] !== null): ?>
-                        <span class="badge badge-green">Voted</span>
+                        <?= voter_badge('voted', 'Voted') ?>
 <?php elseif ($row['org_status'] !== 'active'): ?>
-                        <span class="badge badge-yellow">Paused</span>
+                        <?= voter_badge('paused', 'Paused') ?>
 <?php elseif (strtotime($row['start_at']) > time()): ?>
                         <span class="muted-text">Opens <?= e(date('M j', strtotime($row['start_at']))) ?></span>
 <?php elseif (strtotime($row['end_at']) < time()): ?>
@@ -88,26 +118,35 @@ require ROOT_PATH . '/php/templates/header.php';
                     </li>
 <?php endforeach; ?>
                 </ul>
-                <a class="btn btn-outline" href="/voter/elections">All elections</a>
             </section>
 
             <section class="card result-card">
-                <h2 class="panel-title">Notifications</h2>
+                <div class="card-head">
+                    <span class="card-head-icon"><?= vicon('bell', 20) ?></span>
+                    <h2>Notifications</h2>
+                </div>
 <?php if ($notes === []): ?>
                 <p class="mf-note">No notifications yet.</p>
 <?php endif; ?>
                 <ul class="home-list">
 <?php foreach ($notes as $note): ?>
-<?php $link = (string) $note['link']; $safe = ($link !== '' && $link[0] === '/' && !str_starts_with($link, '//')); ?>
+<?php
+    [$note_title, $note_sub] = home_note_parts((string) $note['message']);
+    $link = (string) $note['link'];
+    $safe = ($link !== '' && $link[0] === '/' && !str_starts_with($link, '//'));
+?>
                     <li class="<?= (int) $note['is_read'] === 0 ? 'is-unread' : '' ?>">
                         <span class="home-list-text">
 <?php if ($safe): ?>
-                            <a href="<?= e($link) ?>"><?= e($note['message']) ?></a>
+                            <a href="<?= e($link) ?>"><?= e($note_title) ?></a>
 <?php else: ?>
-                            <?= e($note['message']) ?>
+                            <strong><?= e($note_title) ?></strong>
 <?php endif; ?>
-                            <small class="muted-text"><?= e(date('M j, g:i A', strtotime($note['created_at']))) ?></small>
+<?php if ($note_sub !== ''): ?>
+                            <small class="muted-text"><?= e($note_sub) ?></small>
+<?php endif; ?>
                         </span>
+                        <span class="note-date muted-text"><?= e(date('M j', strtotime($note['created_at']))) ?></span>
                     </li>
 <?php endforeach; ?>
                 </ul>
@@ -115,7 +154,7 @@ require ROOT_PATH . '/php/templates/header.php';
                 <form method="post" action="/voter/home">
                     <?= csrf_field() ?>
                     <input type="hidden" name="action" value="mark_read">
-                    <button class="btn btn-outline" type="submit">Mark all as read</button>
+                    <button class="link-button mark-read" type="submit">Mark all as read</button>
                 </form>
 <?php endif; ?>
             </section>

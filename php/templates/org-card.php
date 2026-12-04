@@ -1,10 +1,14 @@
 <?php
-// organization card at the top of the Admin pages (X.2.3): logo, name, switcher, then the page name and its note
-// the page sets $ctx (from admin_context), $card_title and $card_note before including this file
+// organization card on the Admin pages (X.2.3): logo, name, and the Switch organization list (FR-37)
+// the page sets $ctx (from admin_context) before including this file
+// $card_flat = true prints it without a card of its own, for use inside another card (Settings)
+require_once ROOT_PATH . '/php/templates/admin-ui.php';
+
 $card_org  = $ctx['org'];
 $card_orgs = $ctx['orgs'];
+$card_flat = $card_flat ?? false;
 ?>
-<section class="card org-card">
+<<?= $card_flat ? 'div class="org-card org-card-flat"' : 'section class="card org-card"' ?>>
     <div class="org-card-top">
         <div class="org-card-id">
             <span class="org-chip org-chip-lg">
@@ -19,25 +23,23 @@ $card_orgs = $ctx['orgs'];
                 <span class="org-card-note">Organization you are managing</span>
             </div>
         </div>
-<?php if (count($card_orgs) > 1): ?>
         <form class="org-switch" method="post" action="<?= e(request_path()) ?>">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="switch_org">
-            <label class="org-switch-label" for="switch-org">Switch organization</label>
-            <select class="input" id="switch-org" name="organization_id" data-switch-submit>
+            <label class="sr-only" for="switch-org">Switch organization</label>
+            <span class="ad-select">
+                <select class="input" id="switch-org" name="organization_id" data-switch-submit>
+                    <option value="" selected disabled hidden>Switch organization</option>
 <?php foreach ($card_orgs as $option): ?>
-                <option value="<?= (int) $option['id'] ?>"<?= (int) $option['id'] === (int) $card_org['id'] ? ' selected' : '' ?>><?= e($option['name']) ?></option>
+                    <option value="<?= (int) $option['id'] ?>"><?= e($option['name']) ?></option>
 <?php endforeach; ?>
-            </select>
+                </select>
+                <?= admin_icon('chevron-down', 18) ?>
+            </span>
             <noscript><button class="btn btn-outline btn-sm" type="submit">Switch</button></noscript>
         </form>
-<?php endif; ?>
     </div>
 <?php if ($card_org['status'] !== 'active'): ?>
     <p class="org-notice">This organization is inactive. Voting is paused until the Super Admin activates it again.</p>
 <?php endif; ?>
-    <div class="org-card-page">
-        <h1 class="page-title"><?= e($card_title) ?></h1>
-        <p class="page-note"><?= e($card_note) ?></p>
-    </div>
-</section>
+</<?= $card_flat ? 'div' : 'section' ?>>

@@ -25,6 +25,24 @@
         });
     });
 
+    // stop a double click on Confirm vote
+    document.querySelectorAll('form[data-once]').forEach(function (form) {
+        form.addEventListener('submit', function () {
+            window.setTimeout(function () {
+                form.querySelectorAll('button[type="submit"]').forEach(function (button) {
+                    button.disabled = true;
+                });
+            }, 0);
+        });
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted) {
+                form.querySelectorAll('button[type="submit"]').forEach(function (button) {
+                    button.disabled = false;
+                });
+            }
+        });
+    });
+
     var count = document.getElementById('vote-count');
 
     function updateCount() {
@@ -33,7 +51,7 @@
         }
         var total = parseInt(count.getAttribute('data-total'), 10) || 0;
         var chosen = document.querySelectorAll('input.vote-radio:checked').length;
-        count.textContent = chosen + ' of ' + total + ' positions selected';
+        count.textContent = chosen + ' of ' + total + ' positions selected. Tap a candidate to see details.';
     }
 
     document.querySelectorAll('[data-select-radio]').forEach(function (button) {

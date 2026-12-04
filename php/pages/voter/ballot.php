@@ -3,6 +3,7 @@
 // the choices travel between steps in the form only. Nothing is saved until Confirm vote
 require_once ROOT_PATH . '/php/core/voting.php';
 require_once ROOT_PATH . '/php/core/organizations.php';
+require_once ROOT_PATH . '/php/templates/voter-icons.php';
 
 $user = current_user();
 $uid = $user['id_number'];
@@ -61,10 +62,11 @@ $step_names = ['instructions' => 'Instructions', 'ballot' => 'Ballot', 'review' 
 $step_keys = array_keys($step_names);
 $step_now = array_search($step, $step_keys, true);
 
+
 $page_title  = 'Vote';
 $theme_class = 'theme-voter';
 $stylesheets = ['app', 'voter', 'vote'];
-$scripts     = ['ballot'];
+$scripts     = ['ballot', 'voter'];
 $show_header = true;
 $body_class  = 'has-sidebar';
 $active_menu = 'elections';
@@ -86,39 +88,54 @@ require ROOT_PATH . '/php/templates/header.php';
                 <p class="page-note"><?= e($election['org_name']) ?></p>
             </div>
 <?php if ($election['status'] === 'closed'): ?>
-            <span class="badge badge-red">Closed</span>
+            <?= voter_badge('closed', 'Closed') ?>
 <?php elseif ($election['org_status'] !== 'active'): ?>
-            <span class="badge badge-yellow">Paused</span>
+            <?= voter_badge('paused', 'Paused') ?>
 <?php else: ?>
-            <span class="badge badge-green">Open</span>
+            <?= voter_badge('open', 'Open') ?>
 <?php endif; ?>
         </section>
 
         <ol class="steps" aria-label="Voting steps">
 <?php foreach ($step_keys as $index => $key): ?>
-            <li class="step-pill<?= $index === $step_now ? ' is-current' : ($index < $step_now ? ' is-done' : '') ?>"<?= $index === $step_now ? ' aria-current="step"' : '' ?>><?= $index + 1 ?>. <?= e($step_names[$key]) ?></li>
+            <li class="step-pill<?= $index === $step_now ? ' is-current' : ($index < $step_now ? ' is-done' : '') ?>"<?= $index === $step_now ? ' aria-current="step"' : '' ?>><?= $index + 1 ?> <?= e($step_names[$key]) ?></li>
 <?php endforeach; ?>
         </ol>
 
 <?php if ($step === 'instructions'): ?>
         <section class="card vote-card">
             <h2 class="panel-title">How voting works</h2>
-            <ul class="vote-list">
-                <li>Choose one candidate for each position.</li>
-                <li>You review your choices before you confirm.</li>
-                <li>A confirmed vote cannot be changed, and you can vote only once.</li>
-                <li>Your vote is secret. The system records that you voted, never who you voted for.</li>
+            <ul class="vote-rules">
+                <li><strong>Choose one candidate per position</strong><span>You must pick exactly one for each position.</span></li>
+                <li><strong>Review before you confirm</strong><span>You can go back and change your choices.</span></li>
+                <li><strong>A confirmed vote cannot be changed</strong><span>You can vote only once in this election.</span></li>
+                <li><strong>Your ballot is secret</strong><span>Nobody can see who you voted for. You get a receipt reference only.</span></li>
+                <li class="vote-rules-period">
+                    <div>
+                        <strong>Voting period</strong>
+                        <span><?= e(date('M j, g:i A', strtotime($election['start_at']))) ?> to <?= e(date('M j, g:i A', strtotime($election['end_at']))) ?></span>
+                    </div>
+<?php if ($election['status'] === 'closed'): ?>
+                    <?= voter_badge('closed', 'Closed') ?>
+<?php elseif ($election['org_status'] !== 'active'): ?>
+                    <?= voter_badge('paused', 'Paused') ?>
+<?php else: ?>
+                    <?= voter_badge('open', 'Open') ?>
+<?php endif; ?>
+                </li>
             </ul>
-            <p class="mf-note">Voting period: <?= e(date('M j, Y g:i A', strtotime($election['start_at']))) ?> to <?= e(date('M j, Y g:i A', strtotime($election['end_at']))) ?>.</p>
 <?php if ($election['description'] !== null && $election['description'] !== ''): ?>
-            <p class="mf-note"><?= e($election['description']) ?></p>
+            <p class="vote-desc"><?= e($election['description']) ?></p>
 <?php endif; ?>
 <?php if ($block !== null): ?>
             <p class="org-notice"><?= e($block) ?></p>
-            <a class="btn btn-outline" href="/voter/elections">Back to elections</a>
-<?php else: ?>
-            <a class="btn btn-primary" href="<?= e($self . '&step=ballot') ?>">Start voting</a>
 <?php endif; ?>
+            <div class="vote-buttons">
+                <a class="btn btn-outline" href="/voter/elections">Back to elections</a>
+<?php if ($block === null): ?>
+                <a class="btn btn-primary" href="<?= e($self . '&step=ballot') ?>">Start voting</a>
+<?php endif; ?>
+            </div>
         </section>
 
 <?php elseif ($step === 'ballot'): ?>
@@ -130,8 +147,8 @@ require ROOT_PATH . '/php/templates/header.php';
             <p class="form-alert" role="alert"><?= e($error) ?></p>
 <?php endif; ?>
 <?php foreach ($positions as $position): ?>
-            <fieldset class="card vote-card ballot-position">
-                <legend class="panel-title"><?= e($position['name']) ?></legend>
+            <section class="card vote-card ballot-position" role="group" aria-labelledby="pos-<?= (int) $position['id'] ?>">
+                <h2 class="panel-title" id="pos-<?= (int) $position['id'] ?>"><?= e($position['name']) ?></h2>
                 <div class="vote-grid">
 <?php foreach ($position['candidates'] as $candidate): ?>
 <?php $rid = 'c' . $candidate['id']; ?>
@@ -142,24 +159,26 @@ require ROOT_PATH . '/php/templates/header.php';
 <?php if ($candidate['photo'] !== null): ?>
                                 <img src="/api/file?type=candidate&amp;id=<?= (int) $candidate['id'] ?>" alt="">
 <?php else: ?>
-                                <?= e(org_initials($candidate['name'])) ?>
+                                <?= vicon('user', 26) ?>
 <?php endif; ?>
                             </span>
-                            <strong><?= e($candidate['name']) ?></strong>
-<?php if ($candidate['biography'] !== null && $candidate['biography'] !== ''): ?>
-                            <span class="cell-sub"><?= e(mb_strimwidth($candidate['biography'], 0, 70, '...', 'UTF-8')) ?></span>
-<?php endif; ?>
+                            <span class="vote-cand-text">
+                                <strong class="cand-name"><?= e($candidate['name']) ?></strong>
+                                <span class="cand-bio"><?= ($candidate['biography'] !== null && $candidate['biography'] !== '') ? e(mb_strimwidth($candidate['biography'], 0, 60, '...', 'UTF-8')) : '&nbsp;' ?></span>
+                            </span>
                         </label>
-                        <button class="btn-chip" type="button" data-dialog-open="cand-<?= (int) $candidate['id'] ?>">Tap for details</button>
+                        <button class="tap-details" type="button" data-dialog-open="cand-<?= (int) $candidate['id'] ?>">Tap for details</button>
                     </div>
 <?php endforeach; ?>
                 </div>
-            </fieldset>
+            </section>
 <?php endforeach; ?>
-            <p class="vote-count" id="vote-count" data-total="<?= count($positions) ?>"><?= count($choices) ?> of <?= count($positions) ?> positions selected</p>
-            <div class="vote-actions">
-                <a class="btn btn-outline" href="/voter/elections">Cancel</a>
-                <button class="btn btn-primary" type="submit">Review my choices</button>
+            <div class="vote-foot">
+                <p class="vote-count" id="vote-count" data-total="<?= count($positions) ?>"><?= count($choices) ?> of <?= count($positions) ?> positions selected. Tap a candidate to see details.</p>
+                <div class="vote-actions">
+                    <a class="btn btn-outline" href="<?= e($self) ?>">Back</a>
+                    <button class="btn btn-primary" type="submit">Review ballot</button>
+                </div>
             </div>
         </form>
 
@@ -168,13 +187,23 @@ require ROOT_PATH . '/php/templates/header.php';
         <dialog class="dialog" id="cand-<?= (int) $candidate['id'] ?>" aria-labelledby="cand-title-<?= (int) $candidate['id'] ?>">
             <div class="dialog-body">
                 <div class="dialog-head">
-                    <h2 id="cand-title-<?= (int) $candidate['id'] ?>"><?= e($candidate['name']) ?></h2>
-                    <button class="dialog-x" type="button" data-dialog-close aria-label="Close">&times;</button>
+                    <span class="dialog-icon"><?= vicon('user', 18) ?></span>
+                    <h2 id="cand-title-<?= (int) $candidate['id'] ?>">Candidate details</h2>
+                    <button class="dialog-x" type="button" data-dialog-close aria-label="Close"><?= vicon('x', 18) ?></button>
                 </div>
-                <p class="mf-note">Running for <strong><?= e($position['name']) ?></strong></p>
+                <div class="cand-profile">
+                    <span class="cand-thumb cand-thumb-large">
 <?php if ($candidate['photo'] !== null): ?>
-                <img class="cand-photo-large" src="/api/file?type=candidate&amp;id=<?= (int) $candidate['id'] ?>" alt="">
+                        <img src="/api/file?type=candidate&amp;id=<?= (int) $candidate['id'] ?>" alt="">
+<?php else: ?>
+                        <?= vicon('user', 42) ?>
 <?php endif; ?>
+                    </span>
+                    <div>
+                        <p class="cand-profile-name"><?= e($candidate['name']) ?></p>
+                        <p class="cand-profile-role">Candidate for <?= e($position['name']) ?></p>
+                    </div>
+                </div>
 <?php foreach (['biography' => 'Biography', 'platform' => 'Platform and advocacy', 'achievements' => 'Achievements and qualifications'] as $key => $label): ?>
 <?php if ($candidate[$key] !== null && $candidate[$key] !== ''): ?>
                 <h3 class="cand-detail-title"><?= e($label) ?></h3>
@@ -191,11 +220,14 @@ require ROOT_PATH . '/php/templates/header.php';
 <?php endforeach; ?>
 
 <?php elseif ($step === 'review'): ?>
-        <form method="post" action="/voter/ballot">
+        <form class="card vote-card review-card" method="post" action="/voter/ballot" data-once>
             <?= csrf_field() ?>
             <input type="hidden" name="election_id" value="<?= $eid ?>">
-            <section class="card vote-card">
-                <h2 class="panel-title">Review your choices</h2>
+            <div class="card-head">
+                <span class="card-head-icon"><?= vicon('ballot', 20) ?></span>
+                <h2>Review your ballot</h2>
+            </div>
+            <p class="review-sub"><?= e($election['name']) ?> &middot; <?= e($election['org_name']) ?></p>
 <?php foreach ($positions as $position): ?>
 <?php
 $picked = '';
@@ -205,28 +237,29 @@ foreach ($position['candidates'] as $candidate) {
     }
 }
 ?>
-                <input type="hidden" name="choice[<?= (int) $position['id'] ?>]" value="<?= (int) ($choices[$position['id']] ?? 0) ?>">
-                <div class="review-row">
-                    <span class="review-position"><?= e($position['name']) ?></span>
-                    <strong><?= e($picked) ?></strong>
+            <input type="hidden" name="choice[<?= (int) $position['id'] ?>]" value="<?= (int) ($choices[$position['id']] ?? 0) ?>">
+            <div class="review-row">
+                <div class="review-text">
+                    <strong class="review-position"><?= e($position['name']) ?></strong>
+                    <span><?= e($picked) ?></span>
                 </div>
+                <button class="btn btn-outline btn-sm" type="submit" name="action" value="edit">Edit</button>
+            </div>
 <?php endforeach; ?>
-                <p class="org-notice">A confirmed vote cannot be changed.</p>
-                <div class="vote-actions">
-                    <button class="btn btn-outline" type="submit" name="action" value="edit">Back to ballot</button>
-                    <button class="btn btn-primary" type="submit" name="action" value="confirm"
-                        data-confirm-title="Confirm your vote?"
-                        data-confirm-text="Your vote will be recorded and cannot be changed."
-                        data-confirm-button="Confirm vote">Confirm vote</button>
-                </div>
-            </section>
+            <p class="dialog-note">A confirmed vote cannot be changed. Your choices stay secret.</p>
+            <div class="review-actions">
+                <button class="btn btn-outline" type="submit" name="action" value="edit">Back to ballot</button>
+                <button class="btn btn-primary" type="submit" name="action" value="confirm">Confirm vote</button>
+            </div>
         </form>
 
 <?php else: ?>
         <section class="card vote-card vote-done">
-            <h2 class="panel-title">Your vote has been recorded</h2>
-            <p class="mf-note">Keep this receipt reference. It does not show your choices.</p>
+            <span class="done-mark"><?= vicon('done', 46) ?></span>
+            <h2 class="done-title">Your vote has been recorded</h2>
+            <p class="done-label">Receipt reference</p>
             <p class="receipt-box"><?= e($election['receipt_ref']) ?></p>
+            <p class="done-note">Keep this code. It does not reveal your choices.</p>
             <a class="btn btn-primary" href="/voter/elections">Back to elections</a>
         </section>
 <?php endif; ?>

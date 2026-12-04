@@ -1,0 +1,113 @@
+/* "Are you still there?" modal (loaded by idle-timeout.js). Dark navy card, same look on every role */
+.idle-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.idle-modal[hidden] {
+    display: none;
+}
+
+.idle-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(4, 8, 20, 0.72);
+}
+
+.idle-box {
+    position: relative;
+    width: min(440px, calc(100vw - 2rem));
+    padding: 1.6rem 1.8rem 1.5rem;
+    border: 1px solid #364679;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #16244A 0%, #0F1A34 100%);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    color: #FFFFFF;
+    text-align: center;
+}
+
+.idle-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid #364B86;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #2A3C75, #1B2852);
+    color: #B9C4FF;
+}
+
+.idle-icon svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.idle-title {
+    margin: 0.9rem 0 0.7rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.idle-text {
+    margin: 0.15rem 0;
+    color: #C3CDE6;
+    font-size: 0.9rem;
+}
+
+.idle-count {
+    margin: 0.7rem 0 1.2rem;
+    color: #A6B4FB;
+    font-size: 2rem;
+    font-weight: 800;
+}
+
+.idle-actions {
+    display: flex;
+    justify-content: center;
+    gap: 0.8rem;
+}
+
+.idle-btn {
+    min-width: 8.5rem;
+    padding: 0.6rem 1.1rem;
+    border: 1px solid #566C9D;
+    border-radius: 9px;
+    background: #0F1830;
+    color: #FFFFFF;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.idle-btn:hover {
+    border-color: #A6B4FB;
+}
+
+.idle-btn-stay {
+    border-color: transparent;
+    background: #A6B4FB;
+    color: #0B1228;
+    box-shadow: 0 4px 14px rgba(166, 180, 251, 0.28);
+}
+
+.idle-btn-stay:hover {
+    background: #C0CAFF;
+}
+
+.idle-btn:focus-visible {
+    outline: 3px solid rgba(166, 180, 251, 0.5);
+    outline-offset: 2px;
+}
+
+body.idle-open {
+    overflow: hidden;
+}

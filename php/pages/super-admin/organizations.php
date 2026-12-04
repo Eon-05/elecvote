@@ -34,7 +34,8 @@ function org_page_chip(array $org): void
     if (!empty($org['logo'])) {
         echo '<img src="/api/file?type=logo&amp;id=' . (int) $org['id'] . '" alt="" loading="lazy">';
     } else {
-        echo e(org_initials($org['name']));
+        // default logo: a building icon, as in the wireframe
+        echo '<svg class="icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></svg>';
     }
     echo '</span>';
 }
@@ -203,7 +204,7 @@ require ROOT_PATH . '/php/templates/header.php';
     <main class="shell-main">
 <?php if ($mode === 'list'): ?>
         <h1 class="page-title">Organizations</h1>
-        <p class="page-note">Create, edit, and activate or deactivate organizations, and assign their Admins.</p>
+        <p class="page-note">List with search. Create opens the form; Deactivate asks for confirmation.</p>
 
         <div class="toolbar">
             <?php render_search($base, $q, 'Search organizations'); ?>

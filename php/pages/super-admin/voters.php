@@ -10,7 +10,7 @@ $base  = '/super-admin/voters';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && post_text('action') === 'account_status') {
     $target = db_one(
-        "SELECT id_number, status FROM users WHERE id_number = ? AND email_verified = 1 AND role IN ('voter', 'admin')",
+        "SELECT id_number, status FROM users WHERE id_number = ? AND email_verified = 1 AND role = 'voter'",
         [post_text('user_id')]
     );
     if ($target === null || $target['id_number'] === $actor) {
@@ -33,7 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && post_text('action') === 'account_st
 
 $q = list_search_text();
 [$clause, $params] = list_search_clause($q, ["CONCAT(first_name, ' ', family_name)", 'id_number', 'username', 'email']);
-$where = " WHERE email_verified = 1 AND role IN ('voter', 'admin')" . $clause;
+$where = " WHERE email_verified = 1 AND role = 'voter'" . $clause;
 $count = db_one('SELECT COUNT(*) AS total FROM users' . $where, $params);
 $p = paginate((int) $count['total']);
 $rows = db_all(

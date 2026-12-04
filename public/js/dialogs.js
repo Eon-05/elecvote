@@ -79,4 +79,36 @@
             input.classList.toggle('is-invalid', message !== '');
         });
     });
+
+    // a file input with data-file-text shows the chosen file name(s) in that element, and the first text again when the choice is cleared
+    document.querySelectorAll('input[type="file"][data-file-text]').forEach(function (input) {
+        var target = document.getElementById(input.getAttribute('data-file-text'));
+        if (!target) {
+            return;
+        }
+        var first = target.textContent;
+        input.addEventListener('change', function () {
+            var files = input.files || [];
+            if (files.length === 0) {
+                target.textContent = first;
+            } else if (files.length === 1) {
+                target.textContent = files[0].name;
+            } else {
+                target.textContent = files.length + ' files selected';
+            }
+        });
+    });
+
+    // Voter Settings: the strength text reads "Strength: Medium" (wireframe)
+    var strengthLabel = document.getElementById('strength-label');
+    if (strengthLabel && document.body.classList.contains('theme-voter')) {
+        var fixStrength = function () {
+            var text = strengthLabel.textContent.trim();
+            if (text !== '' && text.indexOf('Strength') !== 0) {
+                strengthLabel.textContent = 'Strength: ' + text;
+            }
+        };
+        new MutationObserver(fixStrength).observe(strengthLabel, { childList: true, characterData: true, subtree: true });
+        fixStrength();
+    }
 })();

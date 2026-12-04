@@ -97,9 +97,6 @@ $theme_class = 'theme-public';
 $stylesheets = ['public'];
 $scripts     = ['login'];
 
-$password_html = '<label class="check show-password" for="show-password">'
-    . '<input type="checkbox" id="show-password"><span>Show password</span></label>';
-
 $captcha_html = '<div class="captcha-row">'
     . '<img class="captcha-image" id="captcha-image" src="/captcha" alt="CAPTCHA image" width="220" height="68">'
     . '<button class="btn-refresh" type="button" id="captcha-refresh" title="New image" aria-label="New image">'
@@ -135,7 +132,18 @@ require ROOT_PATH . '/php/templates/header.php';
 <?php endif; ?>
 
                 <?php render_input('username', 'Username', $values, $errors, ['maxlength' => 20, 'autocomplete' => 'username']); ?>
-                <?php render_input('password', 'Password', $values, $errors, ['type' => 'password', 'maxlength' => 64, 'autocomplete' => 'current-password', 'after' => $password_html]); ?>
+                <div class="field">
+                    <label for="password">Password <span class="required" aria-hidden="true">*</span></label>
+                    <div class="pw-wrap">
+                        <input class="input<?= isset($errors['password']) ? ' is-invalid' : '' ?>" type="password" id="password" name="password" maxlength="64" autocomplete="current-password" aria-describedby="error-password">
+                        <label class="pw-toggle" for="show-password" title="Show password">
+                            <input type="checkbox" id="show-password" aria-label="Show password">
+                            <?= ui_icon('eye', 18, 'icon-eye') ?>
+                            <?= ui_icon('eye-off', 18, 'icon-eye-off') ?>
+                        </label>
+                    </div>
+                    <p class="field-error" id="error-password"><?= e($errors['password'] ?? '') ?></p>
+                </div>
                 <?php render_input('captcha', 'Type the letters in the image', $values, $errors, ['maxlength' => 5, 'autocomplete' => 'off', 'before' => $captcha_html]); ?>
 
 <?php if ($show_forgot): ?>

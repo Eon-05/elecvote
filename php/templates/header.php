@@ -68,7 +68,7 @@ if ($header_user !== null) {
 <?php if ($header_sections): ?>
         <nav class="header-sections" aria-label="Page sections">
 <?php foreach ($header_sections as [$section_href, $section_label]): ?>
-            <a href="<?= e($section_href) ?>"><?= e($section_label) ?></a>
+            <a href="<?= e($section_href) ?>" <?= $section_label === 'Home' && $section_href === '#top' ? 'onclick="event.preventDefault(); window.scrollTo({ top: 0, behavior: \'smooth\' });"' : '' ?>><?= e($section_label) ?></a>
 <?php endforeach; ?>
         </nav>
 <?php endif; ?>

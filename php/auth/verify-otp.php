@@ -1,7 +1,7 @@
 <?php
 // step after registration: enter the emailed code (FR-3, VIII.4). Then a one-time success screen
 
-// the success screen shows the ID Number once (FR-2)
+// the session key only tells the page to show the success screen once
 $done_id = null;
 if (isset($_SESSION['verified_id_number'])) {
     $done_id = $_SESSION['verified_id_number'];
@@ -87,32 +87,42 @@ $theme_class = 'theme-public';
 $stylesheets = ['public'];
 $scripts     = ['otp'];
 
+// the success screen sits next to the same design panel as Register
+$panel_heading = 'Your Voice Begins Here.';
+$panel_text    = 'Join ElecVote and become part of a more organized, secure, and accessible election experience.';
+$panel_cards   = [
+    ['shield', 'Verified Voter Access', 'Verify your email address to help protect your account and establish your voter access.'],
+    ['lock', 'Secure Account Protection', 'Security measures help safeguard your personal information and account.'],
+    ['users', 'Meaningful Participation', 'Connect with organizations and participate in elections for which you are eligible.'],
+];
+
 require ROOT_PATH . '/php/templates/header.php';
 ?>
-<main class="page-center">
 <?php if ($done_id !== null): ?>
-    <section class="center-card success-card">
-        <?php require ROOT_PATH . '/php/templates/card-brand.php'; ?>
-        <p class="success-mark" aria-hidden="true">&#10003;</p>
-        <h1>Registration successful</h1>
-        <p>Your account is verified. Write down your ID Number and keep it safe. It is shown only once.</p>
-        <div class="id-box">
-            <span class="id-label">Your ID Number</span>
-            <strong class="id-number"><?= e($done_id) ?></strong>
+<main class="split">
+<?php require ROOT_PATH . '/php/templates/split-panel.php'; ?>
+
+    <section class="split-form">
+        <div class="center-card success-card">
+            <p class="success-mark" aria-hidden="true">&#10003;</p>
+            <h1>Registration Successful!</h1>
+            <p class="card-intro">Your account has been verified. You can now log in.</p>
+            <a class="btn btn-primary btn-block" href="/login">Go to Log In</a>
         </div>
-        <a class="btn btn-primary btn-block" href="/login">Go to Log-in</a>
     </section>
+</main>
 <?php else: ?>
+<main class="page-center">
     <section class="center-card">
         <?php
-        $otp_path    = '/verify-otp';
-        $otp_title   = 'Verify Your Email';
-        $otp_email   = mask_email($user['email']);
-        $otp_purpose = '';
-        $otp_button  = 'Verify';
+        $otp_path        = '/verify-otp';
+        $otp_title       = 'Verify Your Email';
+        $otp_email       = mask_email($user['email']);
+        $otp_instruction = 'Enter the code below to complete your registration.';
+        $otp_button      = 'Verify';
         require ROOT_PATH . '/php/templates/otp-card.php';
         ?>
     </section>
-<?php endif; ?>
 </main>
+<?php endif; ?>
 <?php require ROOT_PATH . '/php/templates/footer.php'; ?>

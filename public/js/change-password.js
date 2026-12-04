@@ -92,7 +92,7 @@
     function drawStrength() {
         var level = password.value === '' ? '' : strengthOf(password.value);
         strength.setAttribute('data-level', level);
-        strengthLabel.textContent = level === '' ? '' : labels[level];
+        strengthLabel.textContent = level === '' ? '' : (strengthLabel.getAttribute('data-prefix') || '') + labels[level];
     }
 
     password.addEventListener('input', function () {
@@ -132,5 +132,8 @@
         submitButton.textContent = 'Saving...';
     });
 
-    password.focus();
+    // the Settings pages must open at the top, so only the standalone page takes the focus
+    if (!form.closest('.settings-card')) {
+        password.focus({ preventScroll: true });
+    }
 }());

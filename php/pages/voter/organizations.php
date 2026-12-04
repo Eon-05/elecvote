@@ -3,6 +3,7 @@
 require_once ROOT_PATH . '/php/core/membership.php';
 require_once ROOT_PATH . '/php/core/pagination.php';
 require_once ROOT_PATH . '/php/templates/form-fields.php';
+require_once ROOT_PATH . '/php/templates/voter-icons.php';
 
 // link back to the list with the same search and page
 function orgs_url(string $q, int $page): string
@@ -17,17 +18,17 @@ function orgs_url(string $q, int $page): string
     return '/voter/organizations' . ($query === [] ? '' : '?' . http_build_query($query));
 }
 
-// badge color and label for a membership status
+// label for a membership status (the color and icon come from voter_badge)
 function orgs_badge(string $status): array
 {
     return match ($status) {
-        'approved'  => ['badge-green', 'Approved'],
-        'pending'   => ['badge-yellow', 'Pending'],
-        'rejected'  => ['badge-red', 'Rejected'],
-        'removed'   => ['badge-red', 'Removed'],
-        'left'      => ['badge-gray', 'Left'],
-        'cancelled' => ['badge-gray', 'Cancelled'],
-        default     => ['badge-gray', ucfirst($status)],
+        'approved'  => ['approved', 'Approved'],
+        'pending'   => ['pending', 'Pending'],
+        'rejected'  => ['rejected', 'Rejected'],
+        'removed'   => ['removed', 'Removed'],
+        'left'      => ['left', 'Left'],
+        'cancelled' => ['cancelled', 'Cancelled'],
+        default     => ['left', ucfirst($status)],
     };
 }
 
@@ -121,7 +122,7 @@ $list_url = orgs_url($q, $p['page']);
 $page_title  = 'Organizations';
 $theme_class = 'theme-voter';
 $stylesheets = ['app', 'voter'];
-$scripts     = ['dialogs'];
+$scripts     = ['dialogs', 'voter'];
 $show_header = true;
 $body_class  = 'has-sidebar';
 $active_menu = 'organizations';
@@ -134,7 +135,11 @@ require ROOT_PATH . '/php/templates/header.php';
         <p class="page-note">Apply to an organization, cancel a pending application, or leave.</p>
 
         <div class="toolbar toolbar-wide">
-<?php render_search('/voter/organizations', $q, 'Search organizations'); ?>
+            <form class="search-form" method="get" action="/voter/organizations" role="search">
+                <label class="sr-only" for="list-search">Search organizations</label>
+                <span class="search-icon"><?= vicon('search', 18) ?></span>
+                <input class="input search-input" type="text" id="list-search" name="q" value="<?= e($q) ?>" placeholder="Search organizations" maxlength="100" autocomplete="off" data-autosubmit>
+            </form>
         </div>
 
         <section class="card list-card">
@@ -161,8 +166,8 @@ require ROOT_PATH . '/php/templates/header.php';
                     </span>
                     <span class="org-row-actions">
 <?php if ($status !== null): ?>
-<?php [$badge_class, $badge_label] = orgs_badge($status); ?>
-                        <span class="badge <?= e($badge_class) ?>"><?= e($badge_label) ?></span>
+<?php [$badge_kind, $badge_label] = orgs_badge($status); ?>
+                        <?= voter_badge($badge_kind, $badge_label) ?>
 <?php endif; ?>
 <?php if ($status === 'approved' || $status === 'pending'): ?>
                         <form method="post" action="/voter/organizations">
@@ -186,7 +191,7 @@ require ROOT_PATH . '/php/templates/header.php';
 <?php endif; ?>
                         </form>
 <?php elseif (!$is_active): ?>
-                        <span class="badge badge-gray">Unavailable</span>
+                        <?= voter_badge('unavailable', 'Unavailable') ?>
 <?php else: ?>
                         <a class="btn btn-primary btn-sm" href="<?= e($list_url . (str_contains($list_url, '?') ? '&' : '?') . 'apply=' . (int) $org['id']) ?>"><?= $status === 'rejected' ? 'Apply again' : 'Apply' ?></a>
 <?php endif; ?>
@@ -218,7 +223,7 @@ require ROOT_PATH . '/php/templates/header.php';
 <?php endif; ?>
             </span>
             <h2 id="apply-title">Apply to <?= e($apply_org['name']) ?></h2>
-            <a class="dialog-x" href="<?= e($list_url) ?>" aria-label="Close">&times;</a>
+            <a class="dialog-x" href="<?= e($list_url) ?>" aria-label="Close"><?= vicon('x', 18) ?></a>
         </div>
 
         <p class="dialog-note"><?= trim((string) $apply_org['registration_instructions']) !== '' ? nl2br(e($apply_org['registration_instructions'])) : 'Fill in the form to apply.' ?></p>
@@ -226,36 +231,59 @@ require ROOT_PATH . '/php/templates/header.php';
         <div class="form-alert" role="alert"><?= e($errors['form']) ?></div>
 <?php endif; ?>
 
-<?php render_input('member_id', 'Member ID', $values, $errors, ['placeholder' => 'Your ID in the organization', 'maxlength' => 30]); ?>
+        <div class="field">
+            <label for="member_id">Member ID <span class="required" aria-hidden="true">*</span></label>
+            <div class="input-icon">
+                <?= vicon('idcard', 18) ?>
+                <input class="input<?= isset($errors['member_id']) ? ' is-invalid' : '' ?>" type="text" id="member_id" name="member_id" value="<?= e($values['member_id']) ?>" placeholder="Your ID in the organization" maxlength="30"<?= isset($errors['member_id']) ? ' aria-invalid="true"' : '' ?>>
+            </div>
+            <p class="field-error" id="error-member_id"><?= e($errors['member_id'] ?? '') ?></p>
+        </div>
 <?php foreach ($apply_org['fields'] as $field): ?>
-<?php
-    $options = [];
-    foreach ($field['values'] as $value) {
-        $options[$value] = $value;
-    }
-    render_select('field_' . $field['id'], $field['field_name'], $options, $values, $errors, ['placeholder' => 'Choose a value']);
-?>
+<?php $fname = 'field_' . $field['id']; ?>
+        <div class="field">
+            <label for="<?= e($fname) ?>"><?= e($field['field_name']) ?> <span class="required" aria-hidden="true">*</span></label>
+            <div class="input-icon input-icon-select">
+                <?= vicon('list', 18) ?>
+                <select class="input<?= isset($errors[$fname]) ? ' is-invalid' : '' ?>" id="<?= e($fname) ?>" name="<?= e($fname) ?>"<?= isset($errors[$fname]) ? ' aria-invalid="true"' : '' ?>>
+                    <option value="" disabled hidden<?= $values[$fname] === '' ? ' selected' : '' ?>>Choose a value</option>
+<?php foreach ($field['values'] as $value): ?>
+                    <option value="<?= e($value) ?>"<?= $values[$fname] === $value ? ' selected' : '' ?>><?= e($value) ?></option>
+<?php endforeach; ?>
+                </select>
+                <?= vicon('down', 18) ?>
+            </div>
+            <p class="field-error" id="error-<?= e($fname) ?>"><?= e($errors[$fname] ?? '') ?></p>
+        </div>
 <?php endforeach; ?>
 
         <div class="field">
             <label for="identification_file">Identification file <span class="required" aria-hidden="true">*</span></label>
-            <input class="input" type="file" id="identification_file" name="identification_file"
+            <input class="file-input" type="file" id="identification_file" name="identification_file"
                 accept=".jpg,.jpeg,.png,.webp,.pdf,image/png,image/jpeg,image/webp,application/pdf"
                 data-max="<?= UPLOAD_MAX_BYTES ?>" data-types="image/png,image/jpeg,image/webp,application/pdf"
-                data-message="<?= e(upload_error_text('image_or_pdf', 'Identification file')) ?>">
-            <p class="field-hint">Images or PDF, up to 2 MB.</p>
+                data-message="<?= e(upload_error_text('image_or_pdf', 'Identification file')) ?>"
+                data-file-text="file-text-identification_file">
+            <label class="file-drop" for="identification_file">
+                <?= vicon('upload', 18) ?>
+                <span class="file-drop-text" id="file-text-identification_file">Choose a file. Images or PDF, up to 2 MB.</span>
+            </label>
             <p class="field-error" id="error-identification_file"><?= e($errors['identification_file'] ?? '') ?></p>
         </div>
 
 <?php if ((int) $apply_org['require_documents'] === 1): ?>
         <div class="field">
             <label for="documents">Supporting documents <span class="required" aria-hidden="true">*</span></label>
-            <input class="input" type="file" id="documents" name="documents[]" multiple
+            <input class="file-input" type="file" id="documents" name="documents[]" multiple
                 accept=".jpg,.jpeg,.png,.webp,.pdf,image/png,image/jpeg,image/webp,application/pdf"
                 data-max="<?= UPLOAD_MAX_BYTES ?>" data-types="image/png,image/jpeg,image/webp,application/pdf"
                 data-message="<?= e(upload_error_text('image_or_pdf', 'Supporting document')) ?>"
-                data-count="<?= MEMBER_DOCS_MAX ?>" data-count-message="You can upload up to <?= MEMBER_DOCS_MAX ?> supporting documents.">
-            <p class="field-hint">Required by this organization. Up to <?= MEMBER_DOCS_MAX ?> files, images or PDF, 2 MB each.</p>
+                data-count="<?= MEMBER_DOCS_MAX ?>" data-count-message="You can upload up to <?= MEMBER_DOCS_MAX ?> supporting documents."
+                data-file-text="file-text-documents">
+            <label class="file-drop" for="documents">
+                <?= vicon('paperclip', 18) ?>
+                <span class="file-drop-text" id="file-text-documents">Choose files. Required by this organization.</span>
+            </label>
             <p class="field-error" id="error-documents"><?= e($errors['documents'] ?? '') ?></p>
         </div>
 <?php endif; ?>

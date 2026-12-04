@@ -3,6 +3,7 @@
 require_once ROOT_PATH . '/php/core/membership.php';
 require_once ROOT_PATH . '/php/core/profile.php';
 require_once ROOT_PATH . '/php/templates/form-fields.php';
+require_once ROOT_PATH . '/php/templates/admin-ui.php';
 
 $user = current_user();
 $ctx = admin_context($user);
@@ -58,46 +59,54 @@ $left = MEMBER_FIELD_MAX - $visible_count;
 $page_title  = 'Settings';
 $theme_class = 'theme-admin';
 $stylesheets = ['app', 'admin'];
-$scripts     = ['dialogs', 'member-fields', 'change-password'];
+$scripts     = ['dialogs', 'member-fields', 'change-password', 'scroll-keep'];
 $show_header = true;
 $body_class  = 'has-sidebar';
 $active_menu = 'settings';
+// placeholders of the three Member Field names (wireframe)
+$field_examples = ['Year Level', 'Department', 'Section'];
 require ROOT_PATH . '/php/templates/header.php';
 ?>
 <div class="shell">
 <?php require ROOT_PATH . '/php/templates/sidebar.php'; ?>
     <main class="shell-main">
+        <div class="ad-page-head ad-page-head-first">
+            <div>
+                <h1 class="page-title">Settings</h1>
+                <p class="page-note">Your profile, password, and the organization registration form.</p>
+            </div>
+        </div>
+
+        <div class="settings-grid">
+            <div class="settings-col">
+<?php require ROOT_PATH . '/php/templates/settings-cards.php'; ?>
+            </div>
+            <div class="settings-col">
+                <section class="card settings-card">
+                    <h2 class="panel-title ad-title"><?= admin_tile('file-text') ?>Organization registration form</h2>
 <?php
-$card_title = 'Settings';
-$card_note  = 'Your profile, password, and the organization registration form.';
+$card_flat = true;
 require ROOT_PATH . '/php/templates/org-card.php';
 ?>
-        <div class="settings-grid">
-        <div class="settings-col">
-<?php require ROOT_PATH . '/php/templates/settings-cards.php'; ?>
-        </div>
-        <div class="settings-col">
-        <section class="card settings-card">
-            <h2 class="panel-title">Organization registration form</h2>
+                    <div class="ad-rule" role="separator"></div>
 <?php if (isset($errors['form'])): ?>
-            <div class="form-alert" role="alert"><?= e($errors['form']) ?></div>
+                    <div class="form-alert" role="alert"><?= e($errors['form']) ?></div>
 <?php endif; ?>
-            <form method="post" action="/admin/settings" data-once>
-                <?= csrf_field() ?>
-                <input type="hidden" name="action" value="save_form">
+                    <form method="post" action="/admin/settings" data-once>
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="action" value="save_form">
 
-<?php render_textarea('instructions', 'Instructions for applicants', ['instructions' => $instructions], $errors, [
-    'rows' => 4, 'maxlength' => 1000, 'optional' => true,
-    'placeholder' => 'Enter your member ID and choose your group.',
+<?php admin_textarea('instructions', 'Instructions for applicants', $instructions, $errors['instructions'] ?? '', [
+    'rows' => 4, 'maxlength' => 1000, 'placeholder' => 'Enter your member ID and choose your group.',
 ]); ?>
 
-                <label class="switch-row">
-                    <input class="switch-input" type="checkbox" name="require_documents" value="1"<?= $require_docs ? ' checked' : '' ?>>
-                    <span class="switch-track" aria-hidden="true"></span>
-                    <span>Supporting documents are required</span>
-                </label>
+                        <label class="switch-row">
+                            <input class="switch-input" type="checkbox" name="require_documents" value="1"<?= $require_docs ? ' checked' : '' ?>>
+                            <span class="switch-track" aria-hidden="true"></span>
+                            <span>Supporting documents are required</span>
+                        </label>
 
-                <div class="mf-list" id="mf-list">
+                        <div class="mf-list" id="mf-list">
 <?php foreach ($slots as $slot): ?>
 <?php
     $i = $slot['index'];
@@ -105,36 +114,37 @@ require ROOT_PATH . '/php/templates/org-card.php';
         || isset($errors['field_name_' . $i]) || isset($errors['field_values_' . $i]);
     $locked = $slot['id'] > 0 && isset($locks[$slot['id']]);
 ?>
-                    <fieldset class="mf-slot" data-slot<?= $shown ? '' : ' hidden' ?>>
-                        <legend>Member Field <?= $i + 1 ?></legend>
-                        <input type="hidden" name="field_id[]" value="<?= (int) $slot['id'] ?>">
-                        <div class="field">
-                            <label for="field_name_<?= $i ?>">Name <span class="required" aria-hidden="true">*</span></label>
-                            <input class="input<?= isset($errors['field_name_' . $i]) ? ' is-invalid' : '' ?>" type="text" id="field_name_<?= $i ?>" name="field_name[]" value="<?= e($slot['name']) ?>" maxlength="50" placeholder="e.g. Year Level">
-                            <p class="field-error" id="error-field_name_<?= $i ?>"><?= e($errors['field_name_' . $i] ?? '') ?></p>
-                        </div>
-                        <div class="field">
-                            <label for="field_values_<?= $i ?>">Values <span class="required" aria-hidden="true">*</span></label>
-                            <textarea class="input<?= isset($errors['field_values_' . $i]) ? ' is-invalid' : '' ?>" id="field_values_<?= $i ?>" name="field_values[]" rows="4" placeholder="1st Year&#10;2nd Year&#10;3rd Year"><?= e($slot['text']) ?></textarea>
-                            <p class="field-hint">One value per line, 2 to 20 values.</p>
-                            <p class="field-error" id="error-field_values_<?= $i ?>"><?= e($errors['field_values_' . $i] ?? '') ?></p>
-                        </div>
+                            <div class="mf-slot" data-slot role="group" aria-labelledby="mf-title-<?= $i ?>"<?= $shown ? '' : ' hidden' ?>>
+                                <strong class="mf-title" id="mf-title-<?= $i ?>">Member Field <?= $i + 1 ?></strong>
+                                <input type="hidden" name="field_id[]" value="<?= (int) $slot['id'] ?>">
+                                <div class="field">
+                                    <label class="sr-only" for="field_name_<?= $i ?>">Member Field <?= $i + 1 ?> name</label>
+                                    <input class="input<?= isset($errors['field_name_' . $i]) ? ' is-invalid' : '' ?>" type="text" id="field_name_<?= $i ?>" name="field_name[]" value="<?= e($slot['name']) ?>" maxlength="50" placeholder="<?= e($field_examples[$i] ?? 'Field name') ?>">
+                                    <p class="field-error" id="error-field_name_<?= $i ?>"><?= e($errors['field_name_' . $i] ?? '') ?></p>
+                                </div>
+                                <div class="mf-chips" data-chips hidden></div>
+                                <div class="field mf-values-field">
+                                    <label for="field_values_<?= $i ?>">Values <span class="required" aria-hidden="true">*</span></label>
+                                    <textarea class="input<?= isset($errors['field_values_' . $i]) ? ' is-invalid' : '' ?>" id="field_values_<?= $i ?>" name="field_values[]" rows="4" placeholder="1st Year&#10;2nd Year&#10;3rd Year"><?= e($slot['text']) ?></textarea>
+                                    <p class="field-hint">One value per line, 2 to 20 values.</p>
+                                    <p class="field-error" id="error-field_values_<?= $i ?>"><?= e($errors['field_values_' . $i] ?? '') ?></p>
+                                </div>
+                                <button class="link-button mf-edit" type="button" data-edit-values hidden>Edit values</button>
 <?php if ($locked): ?>
-                        <p class="mf-lock">Locked while an election uses it. It cannot be removed until that election is closed.</p>
+                                <p class="mf-lock">Locked while an open election uses it</p>
 <?php else: ?>
-                        <button class="btn-chip btn-chip-danger" type="button" data-remove-field>Remove field</button>
+                                <button class="btn-chip btn-chip-danger mf-remove" type="button" data-remove-field>Remove field</button>
 <?php endif; ?>
-                    </fieldset>
+                            </div>
 <?php endforeach; ?>
-                </div>
+                        </div>
 
-                <button class="add-field" type="button" id="add-field"<?= $left <= 0 ? ' hidden' : '' ?>>+ Add Member Field (<span id="fields-left"><?= $left ?></span> of <?= MEMBER_FIELD_MAX ?> left)</button>
-                <p class="page-note mf-note">Removed fields and other changes apply when you press Save form.</p>
+                        <button class="ad-add" type="button" id="add-field"<?= $left <= 0 ? ' hidden' : '' ?>>+ Add Member Field (<span id="fields-left"><?= $left ?></span> of <?= MEMBER_FIELD_MAX ?> left)</button>
 
-                <button class="btn btn-primary btn-block" type="submit">Save form</button>
-            </form>
-        </section>
-        </div>
+                        <button class="btn btn-primary btn-block" type="submit">Save form</button>
+                    </form>
+                </section>
+            </div>
         </div>
     </main>
 </div>

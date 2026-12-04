@@ -129,6 +129,23 @@
             };
             chart = new Chart(chartCanvas, {
                 type: 'bar',
+                // the page is drawn with CSS zoom, so the pointer position is rescaled to the canvas size (hover and tooltips)
+                plugins: [{
+                    id: 'zoomFix',
+                    beforeEvent: function (c, args) {
+                        const e = args.event;
+                        const n = e.native;
+                        if (!n || n.clientX === undefined) {
+                            return;
+                        }
+                        const r = c.canvas.getBoundingClientRect();
+                        if (!r.width || !r.height) {
+                            return;
+                        }
+                        e.x = (n.clientX - r.left) * (c.width / r.width);
+                        e.y = (n.clientY - r.top) * (c.height / r.height);
+                    }
+                }],
                 data: {
                     labels: hourly.labels,
                     datasets: [{ label: 'Failed log-ins', data: hourly.counts, backgroundColor: barGradient, borderRadius: { topLeft: 4, topRight: 4 }, borderSkipped: false, maxBarThickness: 32 }]

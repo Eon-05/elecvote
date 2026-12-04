@@ -2,6 +2,7 @@
 // Admin voters: pending, approved, and rejected members of the organization being managed
 require_once ROOT_PATH . '/php/core/membership.php';
 require_once ROOT_PATH . '/php/core/pagination.php';
+require_once ROOT_PATH . '/php/templates/admin-ui.php';
 
 const VOTERS_TABS = ['pending' => 'Pending', 'approved' => 'Approved', 'rejected' => 'Rejected'];
 
@@ -72,6 +73,8 @@ $rows = db_all(
     $args
 );
 
+$photos = admin_photos(array_column($rows, 'user_id'));
+
 // field answers and file counts for the rows on this page
 $answers = [];
 $file_counts = [];
@@ -114,7 +117,7 @@ $column_count = 5 + count($fields);
 $page_title  = 'Voters';
 $theme_class = 'theme-admin';
 $stylesheets = ['app', 'admin'];
-$scripts     = ['dialogs'];
+$scripts     = ['dialogs', 'scroll-keep'];
 $show_header = true;
 $body_class  = 'has-sidebar';
 $active_menu = 'voters';
@@ -123,13 +126,20 @@ require ROOT_PATH . '/php/templates/header.php';
 <div class="shell">
 <?php require ROOT_PATH . '/php/templates/sidebar.php'; ?>
     <main class="shell-main">
-<?php
-$card_title = 'Voters';
-$card_note  = 'Review applications and manage the approved members of your organization.';
-require ROOT_PATH . '/php/templates/org-card.php';
-?>
-        <div class="toolbar">
-<?php render_search('/admin/voters', $q, 'Search name or Member ID', ['tab' => $tab]); ?>
+<?php require ROOT_PATH . '/php/templates/org-card.php'; ?>
+        <div class="ad-page-head">
+            <div>
+                <h1 class="page-title">Voters</h1>
+                <p class="page-note">Review applications and manage the approved members of your organization.</p>
+            </div>
+            <form class="ad-search" method="get" action="/admin/voters" role="search">
+                <input type="hidden" name="tab" value="<?= e($tab) ?>">
+                <label class="sr-only" for="list-search">Search name or Member ID</label>
+                <span class="ad-input has-icon">
+                    <span class="ad-input-icon"><?= admin_icon('search', 18) ?></span>
+                    <input class="input" type="search" id="list-search" name="q" value="<?= e($q) ?>" placeholder="Search name or Member ID" maxlength="100" autocomplete="off" data-autosubmit>
+                </span>
+            </form>
         </div>
 
         <section class="card list-card">
@@ -153,7 +163,7 @@ require ROOT_PATH . '/php/templates/org-card.php';
                             <th>Actions</th>
 <?php elseif ($tab === 'approved'): ?>
                             <th>Status</th>
-                            <th>Actions</th>
+                            <th><span class="sr-only">Actions</span></th>
 <?php else: ?>
                             <th>Status</th>
                             <th>Decided</th>
@@ -168,7 +178,7 @@ require ROOT_PATH . '/php/templates/org-card.php';
 <?php $mid = (int) $row['membership_id']; ?>
                         <tr>
                             <td><?= e($row['user_id']) ?></td>
-                            <td><?= e($row['first_name'] . ' ' . $row['family_name']) ?></td>
+                            <td><span class="ad-person"><?= admin_avatar($row['user_id'], $photos[$row['user_id']] ?? null) ?><?= e($row['first_name'] . ' ' . $row['family_name']) ?></span></td>
                             <td><?= e($row['member_id']) ?></td>
 <?php foreach ($fields as $field): ?>
                             <td><?= e($answers[$mid][(int) $field['id']] ?? '-') ?></td>
@@ -178,7 +188,7 @@ require ROOT_PATH . '/php/templates/org-card.php';
 <?php if (($file_counts[$mid] ?? 0) > 0): ?>
                                 <a class="btn-chip" href="<?= e(voters_url($tab, $q, $p['page']) . '&files=' . $mid) ?>">View <?= (int) $file_counts[$mid] ?> file<?= $file_counts[$mid] === 1 ? '' : 's' ?></a>
 <?php else: ?>
-                                No files
+                                <span class="ad-muted">No files</span>
 <?php endif; ?>
                             </td>
                             <td>
@@ -207,18 +217,18 @@ require ROOT_PATH . '/php/templates/org-card.php';
                             <td><span class="badge badge-green">Approved</span></td>
                             <td>
                                 <form method="post" action="/admin/voters">
-                                    <?= csrf_field() ?>
-                                    <input type="hidden" name="action" value="remove">
-                                    <input type="hidden" name="membership_id" value="<?= $mid ?>">
-                                    <input type="hidden" name="tab" value="<?= e($tab) ?>">
-                                    <input type="hidden" name="q" value="<?= e($q) ?>">
-                                    <input type="hidden" name="page" value="<?= (int) $p['page'] ?>">
-                                    <button class="btn-chip btn-chip-danger" type="submit"
+                                        <?= csrf_field() ?>
+                                        <input type="hidden" name="action" value="remove">
+                                        <input type="hidden" name="membership_id" value="<?= $mid ?>">
+                                        <input type="hidden" name="tab" value="<?= e($tab) ?>">
+                                        <input type="hidden" name="q" value="<?= e($q) ?>">
+                                        <input type="hidden" name="page" value="<?= (int) $p['page'] ?>">
+                                        <button class="btn-chip btn-chip-danger" type="submit"
                                         data-confirm-title="Remove this member?"
                                         data-confirm-text="<?= e($row['first_name'] . ' ' . $row['family_name']) ?> will no longer be able to vote in this organization. Past votes and receipts stay."
                                         data-confirm-button="Remove"
                                         data-confirm-danger="yes">Remove</button>
-                                </form>
+                                    </form>
                             </td>
 <?php else: ?>
                             <td><span class="badge badge-red">Rejected</span></td>
@@ -229,17 +239,18 @@ require ROOT_PATH . '/php/templates/org-card.php';
                     </tbody>
                 </table>
             </div>
-<?php render_pager($p, '/admin/voters', array_filter(['tab' => $tab, 'q' => $q], static fn($v) => $v !== '')); ?>
+<?php admin_pager($p, '/admin/voters', array_filter(['tab' => $tab, 'q' => $q], static fn($v) => $v !== '')); ?>
         </section>
     </main>
 </div>
 
 <?php if ($files_view !== null): ?>
-<dialog class="dialog" data-autoopen data-close-href="<?= e($list_url) ?>" aria-labelledby="files-title" open>
+<dialog class="dialog ad-dialog" data-autoopen data-close-href="<?= e($list_url) ?>" aria-labelledby="files-title" open>
     <div class="dialog-body">
         <div class="dialog-head">
+            <?= admin_tile('file-text') ?>
             <h2 id="files-title">Files of <?= e($files_view['owner']['first_name'] . ' ' . $files_view['owner']['family_name']) ?></h2>
-            <a class="dialog-x" href="<?= e($list_url) ?>" aria-label="Close">&times;</a>
+            <a class="dialog-x" href="<?= e($list_url) ?>" aria-label="Close"><?= admin_icon('x', 20) ?></a>
         </div>
         <ul class="file-list">
 <?php if ($files_view['owner']['identification_file'] !== null): ?>

@@ -63,12 +63,12 @@ require ROOT_PATH . '/php/templates/header.php';
             <div class="filters">
                 <div class="field">
                     <label for="filter-from">From</label>
-                    <input class="input" type="text" id="filter-from" name="from" placeholder="YYYY-MM-DD" maxlength="10" inputmode="numeric" autocomplete="off">
+                    <div class="date-field"><svg class="icon date-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><input class="input" type="date" id="filter-from" name="from" autocomplete="off"></div>
                     <p class="field-error" id="error-from"></p>
                 </div>
                 <div class="field">
                     <label for="filter-to">To</label>
-                    <input class="input" type="text" id="filter-to" name="to" placeholder="YYYY-MM-DD" maxlength="10" inputmode="numeric" autocomplete="off">
+                    <div class="date-field"><svg class="icon date-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><input class="input" type="date" id="filter-to" name="to" autocomplete="off"></div>
                     <p class="field-error" id="error-to"></p>
                 </div>
                 <div class="field">

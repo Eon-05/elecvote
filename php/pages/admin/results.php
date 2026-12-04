@@ -4,6 +4,7 @@
 require_once ROOT_PATH . '/php/core/membership.php';
 require_once ROOT_PATH . '/php/core/voting.php';
 require_once ROOT_PATH . '/php/core/pagination.php';
+require_once ROOT_PATH . '/php/templates/admin-ui.php';
 
 $user = current_user();
 $ctx = admin_context($user);
@@ -60,17 +61,17 @@ if ($election !== null) {
     $total = (int) (db_one('SELECT COUNT(*) AS n' . $where, $args)['n'] ?? 0);
     $p = paginate($total);
     $rows = db_all(
-        'SELECT t.first_name, t.family_name, t.member_id, t.vote_status' . $where
+        'SELECT t.user_id, t.first_name, t.family_name, t.member_id, t.vote_status' . $where
         . ' ORDER BY t.family_name, t.first_name, t.user_id LIMIT ' . (int) $p['per_page'] . ' OFFSET ' . (int) $p['offset'],
         $args
     );
 }
-$percent = $counts['total'] > 0 ? (int) round($counts['voted'] * 100 / $counts['total']) : 0;
+$photos = admin_photos(array_column($rows, 'user_id'));
 
 $page_title  = 'Results';
 $theme_class = 'theme-admin';
-$stylesheets = ['app', 'admin', 'vote'];
-$scripts     = ['dialogs'];
+$stylesheets = ['app', 'admin'];
+$scripts     = ['dialogs', 'scroll-keep'];
 $show_header = true;
 $body_class  = 'has-sidebar';
 $active_menu = 'results';
@@ -79,59 +80,69 @@ require ROOT_PATH . '/php/templates/header.php';
 <div class="shell">
 <?php require ROOT_PATH . '/php/templates/sidebar.php'; ?>
     <main class="shell-main">
-<?php
-$card_title = 'Results';
-$card_note  = 'Follow turnout while an election is open. Tallies show after it is closed.';
-require ROOT_PATH . '/php/templates/org-card.php';
-?>
-<?php if ($election === null): ?>
-        <section class="card list-card"><p class="table-empty">No started elections yet. Results appear here once an election is open.</p></section>
-<?php else: ?>
-        <div class="toolbar">
-            <form class="results-pick" method="get" action="/admin/results">
-                <label class="sr-only" for="pick-election">Election</label>
-                <select class="input" id="pick-election" name="election" data-switch-submit>
+<?php require ROOT_PATH . '/php/templates/org-card.php'; ?>
+        <div class="ad-page-head">
+            <div>
+                <h1 class="page-title">Results</h1>
+                <p class="page-note">Follow turnout while an election is open. Tallies show after it is closed.</p>
+            </div>
+<?php if ($election !== null): ?>
+            <div class="ad-head-actions">
+                <form class="results-pick" method="get" action="/admin/results">
+                    <label class="sr-only" for="pick-election">Election</label>
+                    <span class="ad-select is-plain">
+                        <select class="input" id="pick-election" name="election" data-switch-submit>
 <?php foreach ($list as $row): ?>
-                    <option value="<?= (int) $row['id'] ?>"<?= (int) $row['id'] === (int) $election['id'] ? ' selected' : '' ?>><?= e($row['name']) ?></option>
+                            <option value="<?= (int) $row['id'] ?>"<?= (int) $row['id'] === (int) $election['id'] ? ' selected' : '' ?>><?= e($row['name']) ?></option>
 <?php endforeach; ?>
-                </select>
-                <noscript><button class="btn btn-outline btn-sm" type="submit">Show</button></noscript>
-            </form>
-            <span class="badge <?= e(election_badge($election['status'])) ?>"><?= e(ELECTION_STATUSES[$election['status']]) ?></span>
+                        </select>
+                        <?= admin_icon('chevron-down', 18) ?>
+                    </span>
+                    <noscript><button class="btn btn-outline btn-sm" type="submit">Show</button></noscript>
+                </form>
+                <span class="badge <?= e(election_badge($election['status'])) ?>"><?= e(ELECTION_STATUSES[$election['status']]) ?></span>
 <?php if ((int) $election['results_published'] === 1): ?>
-            <span class="badge badge-green">Published</span>
+                <span class="badge badge-green">Published</span>
 <?php elseif ($election['status'] === 'closed'): ?>
-            <form method="post" action="/admin/results">
-                <?= csrf_field() ?>
-                <input type="hidden" name="action" value="publish">
-                <input type="hidden" name="election_id" value="<?= (int) $election['id'] ?>">
-                <button class="btn btn-primary" type="submit"
-                    data-confirm-title="Publish the results?"
-                    data-confirm-text="Voters of this organization will be able to see the results. This cannot be undone."
-                    data-confirm-button="Publish">Publish results</button>
-            </form>
+                <form method="post" action="/admin/results">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="action" value="publish">
+                    <input type="hidden" name="election_id" value="<?= (int) $election['id'] ?>">
+                    <button class="btn btn-primary" type="submit"
+                        data-confirm-title="Publish the results?"
+                        data-confirm-text="Voters of this organization will be able to see the results. This cannot be undone."
+                        data-confirm-button="Publish">Publish results</button>
+                </form>
+<?php endif; ?>
+            </div>
 <?php endif; ?>
         </div>
 
-        <div class="results-grid">
+<?php if ($election === null): ?>
+        <section class="card list-card"><p class="table-empty">No started elections yet. Results appear here once an election is open.</p></section>
+<?php else: ?>
+        <div class="ad-results">
             <section class="card result-card">
-                <h2 class="panel-title">Tallies</h2>
+                <h2 class="panel-title ad-title"><?= admin_tile('chart') ?>Tallies</h2>
 <?php if ($election['status'] === 'closed'): ?>
-<?php render_tally($tally, false); ?>
-                <p class="mf-note">No voter is linked to a choice.</p>
+<?php admin_tally($tally); ?>
 <?php else: ?>
                 <p class="lock-note">Tallies unlock after the election is closed.</p>
 <?php endif; ?>
+                <p class="ad-muted ad-foot">Shown only after Close. No voter is linked to a choice.</p>
             </section>
 
             <section class="card result-card">
-                <h2 class="panel-title">Turnout</h2>
+                <h2 class="panel-title ad-title"><?= admin_tile('users') ?>Turnout</h2>
                 <progress class="turnout-bar" max="<?= max(1, $counts['total']) ?>" value="<?= $counts['voted'] ?>" aria-label="Turnout"></progress>
-                <p class="mf-note"><?= $counts['voted'] ?> voted, <?= $counts['total'] - $counts['voted'] ?> not yet voted (<?= $percent ?>%)</p>
-                <form class="search-form results-search" method="get" action="/admin/results" role="search">
+                <p class="ad-line ad-muted"><?= $counts['voted'] ?> voted, <?= $counts['total'] - $counts['voted'] ?> not yet voted</p>
+                <form class="ad-search ad-search-wide" method="get" action="/admin/results" role="search">
                     <input type="hidden" name="election" value="<?= (int) $election['id'] ?>">
                     <label class="sr-only" for="list-search">Search member</label>
-                    <input class="input search-input" type="search" id="list-search" name="q" value="<?= e($q) ?>" placeholder="Search member" maxlength="100" autocomplete="off" data-autosubmit>
+                    <span class="ad-input has-icon">
+                        <span class="ad-input-icon"><?= admin_icon('search', 18) ?></span>
+                        <input class="input" type="search" id="list-search" name="q" value="<?= e($q) ?>" placeholder="Search member" maxlength="100" autocomplete="off" data-autosubmit>
+                    </span>
                 </form>
                 <div class="table-wrap">
                     <table class="list-table">
@@ -142,7 +153,7 @@ require ROOT_PATH . '/php/templates/org-card.php';
 <?php endif; ?>
 <?php foreach ($rows as $row): ?>
                             <tr>
-                                <td><?= e($row['first_name'] . ' ' . $row['family_name']) ?></td>
+                                <td><span class="ad-person"><?= admin_avatar($row['user_id'], $photos[$row['user_id']] ?? null) ?><?= e($row['first_name'] . ' ' . $row['family_name']) ?></span></td>
                                 <td><?= e($row['member_id']) ?></td>
                                 <td><span class="badge <?= $row['vote_status'] === 'voted' ? 'badge-green' : 'badge-gray' ?>"><?= $row['vote_status'] === 'voted' ? 'Voted' : 'Not voted' ?></span></td>
                             </tr>
@@ -150,7 +161,7 @@ require ROOT_PATH . '/php/templates/org-card.php';
                         </tbody>
                     </table>
                 </div>
-<?php render_pager($p, '/admin/results', array_filter(['election' => (string) (int) $election['id'], 'q' => $q], static fn($v) => $v !== '')); ?>
+<?php admin_pager($p, '/admin/results', array_filter(['election' => (string) (int) $election['id'], 'q' => $q], static fn($v) => $v !== '')); ?>
             </section>
         </div>
 <?php endif; ?>

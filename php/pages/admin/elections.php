@@ -6,6 +6,7 @@ require_once ROOT_PATH . '/php/core/elections.php';
 require_once ROOT_PATH . '/php/core/candidates.php';
 require_once ROOT_PATH . '/php/core/pagination.php';
 require_once ROOT_PATH . '/php/templates/form-fields.php';
+require_once ROOT_PATH . '/php/templates/admin-ui.php';
 
 // the list address with its filters and page
 function elections_url(array $filters, int $page = 1): string
@@ -79,6 +80,7 @@ $cand_position = 0;
 $cand_id = 0;
 $cand_has_photo = false;
 $rename_id = 0;
+$add_position_open = false;
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $action = post_text('action');
@@ -206,6 +208,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     }
     $values = elections_form_values($existing);
     $rename_id = (int) ($_GET['rename'] ?? 0);
+    $add_position_open = isset($_GET['add_position']);
     $cand_id = (int) ($_GET['candidate'] ?? 0);
     $cand_position = (int) ($_GET['position'] ?? 0);
     if ($cand_id > 0) {
@@ -277,10 +280,22 @@ if (!$show_form) {
 $positions = ($show_form && $edit_id > 0) ? election_positions($edit_id) : [];
 $filtering = $filters['q'] !== '' || $filters['from'] !== '' || $filters['to'] !== '' || $filters['status'] !== '';
 
+$candidate_position_name = '';
+$rename_position = null;
+foreach ($positions as $position) {
+    if ((int) $position['id'] === $cand_position) {
+        $candidate_position_name = $position['name'];
+    }
+    if ((int) $position['id'] === $rename_id) {
+        $rename_position = $position;
+    }
+}
+$edit_back = $edit_id > 0 ? elections_edit_url($edit_id) : '/admin/elections';
+
 $page_title  = 'Elections';
 $theme_class = 'theme-admin';
 $stylesheets = ['app', 'admin'];
-$scripts     = ['dialogs', 'elections'];
+$scripts     = ['dialogs', 'elections', 'scroll-keep'];
 $show_header = true;
 $body_class  = 'has-sidebar';
 $active_menu = 'elections';
@@ -289,52 +304,51 @@ require ROOT_PATH . '/php/templates/header.php';
 <div class="shell">
 <?php require ROOT_PATH . '/php/templates/sidebar.php'; ?>
     <main class="shell-main">
-<?php
-if ($show_form) {
-    $card_title = $edit_id > 0 ? 'Edit election' : 'New election';
-    $card_note  = 'Set up the details, then add positions and candidates. It stays a Draft until you start it.';
-} else {
-    $card_title = 'Elections';
-    $card_note  = 'Create, run, and close the elections of your organization.';
-}
-require ROOT_PATH . '/php/templates/org-card.php';
-?>
+<?php require ROOT_PATH . '/php/templates/org-card.php'; ?>
 <?php if ($show_form): ?>
-        <div class="election-layout">
-        <div class="election-main">
-        <form class="election-form" method="post" action="/admin/elections" data-once novalidate>
+        <div class="ad-page-head">
+            <div>
+                <h1 class="page-title"><?= $edit_id > 0 ? 'Edit election' : 'New election' ?></h1>
+                <p class="page-note">Set up the details, then add positions and candidates. It stays a Draft until you start it.</p>
+            </div>
+            <div class="ad-head-actions">
+                <span class="badge badge-yellow">Draft</span>
+                <a class="btn btn-outline" href="/admin/elections">Cancel</a>
+                <button class="btn btn-primary" type="submit" form="election-form">Save draft</button>
+            </div>
+        </div>
+
+        <form id="election-form" class="election-form" method="post" action="/admin/elections" data-once novalidate>
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="save">
             <input type="hidden" name="election_id" value="<?= (int) $edit_id ?>">
-            <div class="election-head">
-                <span class="badge badge-yellow">Draft</span>
-                <a class="btn btn-outline" href="/admin/elections">Cancel</a>
-                <button class="btn btn-primary" type="submit">Save draft</button>
-            </div>
 <?php if (!empty($errors['form'])): ?>
             <p class="form-alert" role="alert"><?= e($errors['form']) ?></p>
 <?php endif; ?>
             <section class="card settings-card election-card">
-                <h2 class="panel-title">Details</h2>
+                <h2 class="panel-title ad-title"><?= admin_tile('file-text') ?>Details</h2>
 <?php
-render_input('name', 'Election name', $values, $errors, ['maxlength' => 150, 'placeholder' => 'e.g. Student Council 2026']);
-render_textarea('description', 'Description', $values, $errors, ['optional' => true, 'rows' => 3, 'maxlength' => 1000, 'placeholder' => 'What this election is for']);
+admin_field('name', 'Election name', $values['name'], $errors['name'] ?? '', ['required' => true, 'maxlength' => 150, 'placeholder' => 'e.g. Student Council 2026']);
+admin_textarea('description', 'Description', $values['description'], $errors['description'] ?? '', ['rows' => 3, 'maxlength' => 1000, 'placeholder' => 'What this election is for']);
 ?>
                 <div class="form-row-2">
 <?php
-render_input('start_at', 'Start date and time', $values, $errors, ['type' => 'datetime-local']);
-render_input('end_at', 'End date and time', $values, $errors, ['type' => 'datetime-local']);
+admin_field('start_at', 'Start date and time', str_replace('T', ' ', $values['start_at']), $errors['start_at'] ?? '', ['required' => true, 'picker' => 'datetime-local', 'maxlength' => 16, 'placeholder' => 'YYYY-MM-DD 08:00']);
+admin_field('end_at', 'End date and time', str_replace('T', ' ', $values['end_at']), $errors['end_at'] ?? '', ['required' => true, 'picker' => 'datetime-local', 'maxlength' => 16, 'placeholder' => 'YYYY-MM-DD 17:00']);
 ?>
                 </div>
                 <div class="form-row-2">
                     <div class="field">
                         <label for="limit_field_id">Limit to Member Field <span class="optional">optional</span></label>
-                        <select class="input<?= !empty($errors['limit_field_id']) ? ' is-invalid' : '' ?>" id="limit_field_id" name="limit_field_id" data-limit-field aria-describedby="error-limit_field_id">
-                            <option value="">None</option>
+                        <span class="ad-select is-plain">
+                            <select class="input<?= !empty($errors['limit_field_id']) ? ' is-invalid' : '' ?>" id="limit_field_id" name="limit_field_id" data-limit-field aria-describedby="error-limit_field_id">
+                                <option value="">None</option>
 <?php foreach ($fields as $field): ?>
-                            <option value="<?= (int) $field['id'] ?>"<?= (string) $field['id'] === $values['limit_field_id'] ? ' selected' : '' ?>><?= e($field['field_name']) ?></option>
+                                <option value="<?= (int) $field['id'] ?>"<?= (string) $field['id'] === $values['limit_field_id'] ? ' selected' : '' ?>><?= e($field['field_name']) ?></option>
 <?php endforeach; ?>
-                        </select>
+                            </select>
+                            <?= admin_icon('chevron-down', 18) ?>
+                        </span>
 <?php if ($fields === []): ?>
                         <p class="field-hint">This organization has no Member Fields yet. Add them in Settings to limit an election.</p>
 <?php endif; ?>
@@ -342,46 +356,34 @@ render_input('end_at', 'End date and time', $values, $errors, ['type' => 'dateti
                     </div>
                     <div class="field">
                         <label for="limit_value">Value</label>
-                        <select class="input<?= !empty($errors['limit_value']) ? ' is-invalid' : '' ?>" id="limit_value" name="limit_value" data-limit-value aria-describedby="error-limit_value">
-                            <option value="">Choose a value</option>
+                        <span class="ad-select is-plain">
+                            <select class="input<?= !empty($errors['limit_value']) ? ' is-invalid' : '' ?>" id="limit_value" name="limit_value" data-limit-value aria-describedby="error-limit_value">
+                                <option value="">Choose a value</option>
 <?php foreach ($fields as $field): ?>
 <?php foreach ($field['values'] as $value): ?>
-                            <option value="<?= e($value) ?>" data-field="<?= (int) $field['id'] ?>"<?= ((string) $field['id'] === $values['limit_field_id'] && $value === $values['limit_value']) ? ' selected' : '' ?>><?= e($value) ?></option>
+                                <option value="<?= e($value) ?>" data-field="<?= (int) $field['id'] ?>"<?= ((string) $field['id'] === $values['limit_field_id'] && $value === $values['limit_value']) ? ' selected' : '' ?>><?= e($value) ?></option>
 <?php endforeach; ?>
 <?php endforeach; ?>
-                        </select>
+                            </select>
+                            <?= admin_icon('chevron-down', 18) ?>
+                        </span>
                         <p class="field-error" id="error-limit_value"><?= e($errors['limit_value'] ?? '') ?></p>
                     </div>
                 </div>
             </section>
         </form>
 
+        <section class="card settings-card election-card">
+            <h2 class="panel-title ad-title"><?= admin_tile('users') ?>Positions and candidates</h2>
 <?php if ($edit_id === 0): ?>
-        <section class="card settings-card election-card">
-            <h2 class="panel-title">Positions and candidates</h2>
-            <p class="mf-note">Save the draft first. Then you can add the positions and their candidates.</p>
-        </section>
+            <p class="ad-muted">Save the draft first. Then you can add the positions and their candidates.</p>
 <?php else: ?>
-        <section class="card settings-card election-card">
-            <h2 class="panel-title">Positions and candidates</h2>
 <?php if ($positions === []): ?>
-            <p class="mf-note">No positions yet. Add the first one below. Every position needs at least one candidate before the election can start.</p>
+            <p class="ad-muted">No positions yet. Add the first one below. Every position needs at least one candidate before the election can start.</p>
 <?php endif; ?>
 <?php foreach ($positions as $index => $position): ?>
 <?php $pid = (int) $position['id']; ?>
             <div class="position-block">
-<?php if ($rename_id === $pid): ?>
-                <form class="position-head position-form" method="post" action="/admin/elections" data-once>
-                    <?= csrf_field() ?>
-                    <input type="hidden" name="action" value="rename_position">
-                    <input type="hidden" name="election_id" value="<?= (int) $edit_id ?>">
-                    <input type="hidden" name="position_id" value="<?= $pid ?>">
-                    <label class="sr-only" for="rename_position_name">Position name</label>
-                    <input class="input" type="text" id="rename_position_name" name="position_name" value="<?= e($position['name']) ?>" maxlength="100" autocomplete="off">
-                    <button class="btn btn-primary btn-sm" type="submit">Save</button>
-                    <a class="btn btn-outline btn-sm" href="<?= e(elections_edit_url($edit_id)) ?>">Cancel</a>
-                </form>
-<?php else: ?>
                 <div class="position-head">
                     <h3 class="position-title"><?= $index + 1 ?>. <?= e($position['name']) ?></h3>
                     <div class="row-actions">
@@ -398,14 +400,13 @@ render_input('end_at', 'End date and time', $values, $errors, ['type' => 'dateti
                         </form>
                     </div>
                 </div>
-<?php endif; ?>
 <?php foreach ($position['candidates'] as $candidate): ?>
                 <div class="cand-row">
-                    <span class="cand-thumb">
+                    <span class="ad-avatar ad-avatar-lg">
 <?php if ($candidate['photo'] !== null): ?>
                         <img src="/api/file?type=candidate&amp;id=<?= (int) $candidate['id'] ?>" alt="">
 <?php else: ?>
-                        <?= e(org_initials($candidate['name'])) ?>
+                        <?= admin_icon('user', 20) ?>
 <?php endif; ?>
                     </span>
                     <span class="cand-text">
@@ -415,7 +416,7 @@ render_input('end_at', 'End date and time', $values, $errors, ['type' => 'dateti
 <?php endif; ?>
                     </span>
                     <div class="row-actions">
-                        <a class="btn-chip" href="<?= e(elections_edit_url($edit_id, ['candidate' => (int) $candidate['id']])) ?>#candidate-form">Edit</a>
+                        <a class="btn-chip" href="<?= e(elections_edit_url($edit_id, ['candidate' => (int) $candidate['id']])) ?>">Edit</a>
                         <form method="post" action="/admin/elections">
                             <?= csrf_field() ?>
                             <input type="hidden" name="action" value="remove_candidate">
@@ -429,94 +430,46 @@ render_input('end_at', 'End date and time', $values, $errors, ['type' => 'dateti
                     </div>
                 </div>
 <?php endforeach; ?>
-                <a class="add-field" href="<?= e(elections_edit_url($edit_id, ['position' => $pid])) ?>#candidate-form">+ Add candidate</a>
+                <a class="ad-add" href="<?= e(elections_edit_url($edit_id, ['position' => $pid])) ?>">+ Add candidate</a>
             </div>
 <?php endforeach; ?>
-            <form class="position-form add-position" method="post" action="/admin/elections" data-once>
-                <?= csrf_field() ?>
-                <input type="hidden" name="action" value="add_position">
-                <input type="hidden" name="election_id" value="<?= (int) $edit_id ?>">
-                <label class="sr-only" for="new_position_name">New position name</label>
-                <input class="input" type="text" id="new_position_name" name="position_name" maxlength="100" placeholder="Position name, e.g. President" autocomplete="off">
-                <button class="btn btn-outline" type="submit">+ Add position</button>
-            </form>
+            <a class="ad-add" href="<?= e(elections_edit_url($edit_id, ['add_position' => 1])) ?>">+ Add position</a>
+<?php endif; ?>
         </section>
-<?php endif; ?>
-        </div>
-
-        <aside class="card settings-card candidate-card" id="candidate-form">
-            <h2 class="panel-title">Candidate</h2>
-<?php
-$cand_position_name = '';
-foreach ($positions as $position) {
-    if ((int) $position['id'] === $cand_position) {
-        $cand_position_name = $position['name'];
-    }
-}
-?>
-<?php if ($edit_id === 0): ?>
-            <p class="mf-note">Save the draft first, then add candidates under each position.</p>
-<?php elseif ($cand_position_name === ''): ?>
-            <p class="mf-note">Choose + Add candidate under a position, or Edit a candidate.</p>
 <?php else: ?>
-<?php if (!empty($cand_errors['form'])): ?>
-            <p class="form-alert" role="alert"><?= e($cand_errors['form']) ?></p>
-<?php endif; ?>
-            <form method="post" action="/admin/elections" enctype="multipart/form-data" data-once novalidate>
-                <?= csrf_field() ?>
-                <input type="hidden" name="action" value="save_candidate">
-                <input type="hidden" name="election_id" value="<?= (int) $edit_id ?>">
-                <input type="hidden" name="position_id" value="<?= (int) $cand_position ?>">
-                <input type="hidden" name="candidate_id" value="<?= (int) $cand_id ?>">
-                <p class="mf-note">Position: <strong><?= e($cand_position_name) ?></strong></p>
-<?php
-render_input('cand_name', 'Name', $cand_values, $cand_errors, ['maxlength' => 100, 'placeholder' => 'Full name']);
-render_upload('cand_photo', 'Photo', $cand_errors, ['kind' => 'image', 'optional' => true, 'label_text' => 'Photo', 'title' => 'Choose image', 'hint' => $cand_has_photo ? 'A photo is saved. Choose a new one to replace it. PNG, JPG or WebP, up to 2 MB.' : 'PNG, JPG or WebP. Up to 2 MB.']);
-render_textarea('cand_biography', 'Biography', $cand_values, $cand_errors, ['optional' => true, 'rows' => 3, 'maxlength' => CANDIDATE_TEXT_MAX, 'placeholder' => 'Short biography']);
-render_textarea('cand_platform', 'Platform and advocacy', $cand_values, $cand_errors, ['optional' => true, 'rows' => 3, 'maxlength' => CANDIDATE_TEXT_MAX, 'placeholder' => 'What the candidate stands for']);
-render_textarea('cand_achievements', 'Achievements or qualifications', $cand_values, $cand_errors, ['optional' => true, 'rows' => 3, 'maxlength' => CANDIDATE_TEXT_MAX, 'placeholder' => 'List achievements']);
-?>
-                <button class="btn btn-primary btn-block" type="submit">Save candidate</button>
-                <a class="btn btn-outline btn-block cand-cancel" href="<?= e(elections_edit_url($edit_id)) ?>">Cancel</a>
-            </form>
-<?php endif; ?>
-        </aside>
-        </div>
-<?php else: ?>
-        <div class="toolbar">
-            <form class="filters-bar" method="get" action="/admin/elections" data-filter-form>
-                <div class="field">
-                    <label for="q">Search</label>
-                    <input class="input" type="search" id="q" name="q" value="<?= e($filters['q']) ?>" placeholder="Election name" maxlength="100" autocomplete="off">
-                </div>
-                <div class="field">
-                    <label for="from">From</label>
-                    <input class="input<?= isset($filter_errors['from']) ? ' is-invalid' : '' ?>" type="date" id="from" name="from" value="<?= e($filters['from']) ?>">
-                    <p class="field-error" id="error-from"><?= e($filter_errors['from'] ?? '') ?></p>
-                </div>
-                <div class="field">
-                    <label for="to">To</label>
-                    <input class="input<?= isset($filter_errors['to']) ? ' is-invalid' : '' ?>" type="date" id="to" name="to" value="<?= e($filters['to']) ?>">
-                    <p class="field-error" id="error-to"><?= e($filter_errors['to'] ?? '') ?></p>
-                </div>
-                <div class="field">
-                    <label for="status">Status</label>
-                    <select class="input" id="status" name="status">
-                        <option value="">All</option>
-<?php foreach (ELECTION_STATUSES as $key => $label): ?>
-                        <option value="<?= e($key) ?>"<?= $filters['status'] === $key ? ' selected' : '' ?>><?= e($label) ?></option>
-<?php endforeach; ?>
-                    </select>
-                </div>
-<?php if ($filtering): ?>
-                <a class="btn btn-outline filters-clear" href="/admin/elections">Clear filters</a>
-<?php endif; ?>
-                <noscript><button class="btn btn-outline filters-clear" type="submit">Apply</button></noscript>
-            </form>
-            <a class="btn btn-primary" href="/admin/elections?form=new">+ New election</a>
+        <div class="ad-page-head">
+            <div>
+                <h1 class="page-title">Elections</h1>
+                <p class="page-note">Create, run, and close the elections of your organization.</p>
+            </div>
+            <div class="ad-head-actions">
+                <a class="btn btn-primary" href="/admin/elections?form=new">+ New election</a>
+            </div>
         </div>
 
         <section class="card list-card">
+            <form class="ad-filters" method="get" action="/admin/elections" data-filter-form>
+<?php
+admin_field('q', 'Search', $filters['q'], '', ['type' => 'search', 'icon' => 'search', 'placeholder' => 'Election name', 'maxlength' => 100]);
+admin_field('from', 'From', $filters['from'], $filter_errors['from'] ?? '', ['picker' => 'date', 'placeholder' => 'YYYY-MM-DD', 'maxlength' => 10]);
+admin_field('to', 'To', $filters['to'], $filter_errors['to'] ?? '', ['picker' => 'date', 'placeholder' => 'YYYY-MM-DD', 'maxlength' => 10]);
+?>
+                <div class="field">
+                    <label for="status">Status</label>
+                    <span class="ad-select is-plain">
+                        <select class="input" id="status" name="status">
+                            <option value="">All</option>
+<?php foreach (ELECTION_STATUSES as $key => $label): ?>
+                            <option value="<?= e($key) ?>"<?= $filters['status'] === $key ? ' selected' : '' ?>><?= e($label) ?></option>
+<?php endforeach; ?>
+                        </select>
+                        <?= admin_icon('chevron-down', 18) ?>
+                    </span>
+                </div>
+                <a class="btn btn-outline ad-clear" href="/admin/elections">Clear filters</a>
+                <noscript><button class="btn btn-outline ad-clear" type="submit">Apply</button></noscript>
+            </form>
+
             <div class="table-wrap">
                 <table class="list-table">
                     <thead>
@@ -544,9 +497,9 @@ $hidden .= '<input type="hidden" name="b_page" value="' . (int) $p['page'] . '">
                                 <span class="cell-sub"><?= e(mb_strimwidth($row['description'], 0, 80, '...', 'UTF-8')) ?></span>
 <?php endif; ?>
                             </td>
-                            <td><?= e(elections_day($row['start_at'])) ?> to <?= e(elections_day($row['end_at'])) ?></td>
+                            <td class="ad-nowrap"><?= e(elections_day($row['start_at'])) ?> to <?= e(elections_day($row['end_at'])) ?></td>
                             <td><span class="badge <?= e(election_badge($status)) ?>"><?= e(ELECTION_STATUSES[$status] ?? $status) ?></span></td>
-                            <td><?= $published ? '<span class="badge badge-green">Published</span>' : 'Hidden' ?></td>
+                            <td><?= $published ? '<span class="badge badge-green">Published</span>' : '<span class="ad-muted">Hidden</span>' ?></td>
                             <td>
                                 <div class="row-actions">
 <?php if ($status === 'draft'): ?>
@@ -593,9 +546,77 @@ $hidden .= '<input type="hidden" name="b_page" value="' . (int) $p['page'] . '">
                     </tbody>
                 </table>
             </div>
-<?php render_pager($p, '/admin/elections', array_filter($filters, static fn($v) => $v !== '')); ?>
+<?php admin_pager($p, '/admin/elections', array_filter($filters, static fn($v) => $v !== '')); ?>
         </section>
 <?php endif; ?>
     </main>
 </div>
+
+<?php if ($show_form && $edit_id > 0 && $candidate_position_name !== ''): ?>
+<dialog class="dialog ad-dialog" data-autoopen data-close-href="<?= e($edit_back) ?>" aria-labelledby="candidate-title" open>
+    <div class="dialog-body">
+        <div class="dialog-head">
+            <?= admin_tile('user') ?>
+            <h2 id="candidate-title">Candidate</h2>
+            <a class="dialog-x" href="<?= e($edit_back) ?>" aria-label="Close"><?= admin_icon('x', 20) ?></a>
+        </div>
+<?php if (!empty($cand_errors['form'])): ?>
+        <p class="form-alert" role="alert"><?= e($cand_errors['form']) ?></p>
+<?php endif; ?>
+        <form method="post" action="/admin/elections" enctype="multipart/form-data" data-once novalidate>
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="save_candidate">
+            <input type="hidden" name="election_id" value="<?= (int) $edit_id ?>">
+            <input type="hidden" name="position_id" value="<?= (int) $cand_position ?>">
+            <input type="hidden" name="candidate_id" value="<?= (int) $cand_id ?>">
+<?php
+admin_field('cand_name', 'Name', $cand_values['cand_name'], $cand_errors['cand_name'] ?? '', ['required' => true, 'maxlength' => 100, 'placeholder' => 'Full name']);
+render_upload('cand_photo', 'Photo', $cand_errors, ['kind' => 'image', 'no_marker' => true, 'label_text' => 'Photo', 'title' => 'Choose image. JPG, PNG, up to 2 MB', 'hint' => '']);
+if ($cand_has_photo) {
+    echo '<p class="field-hint">A photo is saved. Choose a new one to replace it.</p>';
+}
+admin_textarea('cand_biography', 'Biography', $cand_values['cand_biography'], $cand_errors['cand_biography'] ?? '', ['rows' => 3, 'maxlength' => CANDIDATE_TEXT_MAX, 'placeholder' => 'Short biography']);
+admin_textarea('cand_platform', 'Platform and advocacy', $cand_values['cand_platform'], $cand_errors['cand_platform'] ?? '', ['rows' => 3, 'maxlength' => CANDIDATE_TEXT_MAX, 'placeholder' => 'What the candidate stands for']);
+admin_textarea('cand_achievements', 'Achievements or qualifications', $cand_values['cand_achievements'], $cand_errors['cand_achievements'] ?? '', ['rows' => 3, 'maxlength' => CANDIDATE_TEXT_MAX, 'placeholder' => 'List achievements']);
+?>
+            <button class="btn btn-primary btn-block" type="submit">Save candidate</button>
+        </form>
+    </div>
+</dialog>
+<?php elseif ($show_form && $edit_id > 0 && $rename_position !== null): ?>
+<dialog class="dialog ad-dialog ad-dialog-small" data-autoopen data-close-href="<?= e($edit_back) ?>" aria-labelledby="position-title" open>
+    <div class="dialog-body">
+        <div class="dialog-head">
+            <?= admin_tile('users') ?>
+            <h2 id="position-title">Rename position</h2>
+            <a class="dialog-x" href="<?= e($edit_back) ?>" aria-label="Close"><?= admin_icon('x', 20) ?></a>
+        </div>
+        <form method="post" action="/admin/elections" data-once>
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="rename_position">
+            <input type="hidden" name="election_id" value="<?= (int) $edit_id ?>">
+            <input type="hidden" name="position_id" value="<?= (int) $rename_position['id'] ?>">
+<?php admin_field('position_name', 'Position name', (string) $rename_position['name'], '', ['required' => true, 'maxlength' => 100, 'placeholder' => 'e.g. President']); ?>
+            <button class="btn btn-primary btn-block" type="submit">Save position</button>
+        </form>
+    </div>
+</dialog>
+<?php elseif ($show_form && $edit_id > 0 && $add_position_open): ?>
+<dialog class="dialog ad-dialog ad-dialog-small" data-autoopen data-close-href="<?= e($edit_back) ?>" aria-labelledby="position-title" open>
+    <div class="dialog-body">
+        <div class="dialog-head">
+            <?= admin_tile('users') ?>
+            <h2 id="position-title">Add position</h2>
+            <a class="dialog-x" href="<?= e($edit_back) ?>" aria-label="Close"><?= admin_icon('x', 20) ?></a>
+        </div>
+        <form method="post" action="/admin/elections" data-once>
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="add_position">
+            <input type="hidden" name="election_id" value="<?= (int) $edit_id ?>">
+<?php admin_field('position_name', 'Position name', '', '', ['required' => true, 'maxlength' => 100, 'placeholder' => 'e.g. President']); ?>
+            <button class="btn btn-primary btn-block" type="submit">Save position</button>
+        </form>
+    </div>
+</dialog>
+<?php endif; ?>
 <?php require ROOT_PATH . '/php/templates/footer.php'; ?>

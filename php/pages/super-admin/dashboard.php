@@ -24,7 +24,7 @@ require ROOT_PATH . '/php/templates/header.php';
 <?php require ROOT_PATH . '/php/templates/sidebar.php'; ?>
     <main class="shell-main" id="dashboard-page">
         <section class="card welcome-card">
-            <h1>Welcome back, <?= e(trim(current_user()['first_name'] . ' ' . current_user()['family_name'])) ?>!</h1>
+            <h1>Welcome back, <?=current_user()['first_name']?>!</h1>
             <p class="welcome-role">Super Administrator</p>
             <p>Oversee the ElecVote platform, manage organizations and administrators, monitor platform security, and ensure smooth and reliable election operations.</p>
         </section>

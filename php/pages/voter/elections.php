@@ -2,6 +2,8 @@
 // Voter elections: open and closed elections of the organizations the voter belongs to (FR-28)
 require_once ROOT_PATH . '/php/core/voting.php';
 require_once ROOT_PATH . '/php/core/pagination.php';
+require_once ROOT_PATH . '/php/core/organizations.php';
+require_once ROOT_PATH . '/php/templates/voter-icons.php';
 
 const VOTER_TABS = ['open' => 'Open', 'closed' => 'Closed'];
 
@@ -67,7 +69,7 @@ if ($to !== null) {
 $total = (int) (db_one('SELECT COUNT(*) AS n ' . voting_list_from() . $where, $args)['n'] ?? 0);
 $p = paginate($total);
 $rows = db_all(
-    'SELECT e.id, e.name, e.start_at, e.end_at, e.status, e.results_published, o.name AS org_name, o.status AS org_status, vp.receipt_ref '
+    'SELECT e.id, e.name, e.start_at, e.end_at, e.status, e.results_published, o.id AS org_id, o.logo AS org_logo, o.name AS org_name, o.status AS org_status, vp.receipt_ref '
     . voting_list_from() . $where . ' ORDER BY e.start_at DESC, e.id DESC LIMIT ' . (int) $p['per_page'] . ' OFFSET ' . (int) $p['offset'],
     $args
 );
@@ -76,7 +78,7 @@ $filtering = $from_text !== '' || $to_text !== '';
 $page_title  = 'Elections';
 $theme_class = 'theme-voter';
 $stylesheets = ['app', 'voter', 'vote'];
-$scripts     = ['elections'];
+$scripts     = ['elections', 'voter'];
 $show_header = true;
 $body_class  = 'has-sidebar';
 $active_menu = 'elections';
@@ -86,34 +88,32 @@ require ROOT_PATH . '/php/templates/header.php';
 <?php require ROOT_PATH . '/php/templates/sidebar.php'; ?>
     <main class="shell-main">
         <h1 class="page-title">Elections</h1>
-        <p class="page-note">Vote in the open elections of your organizations, and see the closed ones.</p>
+        <p class="page-note">Open and closed elections of organizations you belong to.</p>
 
-        <div class="toolbar">
-            <form class="filters-bar" method="get" action="/voter/elections" data-filter-form>
-                <input type="hidden" name="tab" value="<?= e($tab) ?>">
-                <div class="field">
-                    <label for="from">From</label>
-                    <input class="input<?= isset($filter_errors['from']) ? ' is-invalid' : '' ?>" type="date" id="from" name="from" value="<?= e($from_text) ?>">
-                    <p class="field-error" id="error-from"><?= e($filter_errors['from'] ?? '') ?></p>
-                </div>
-                <div class="field">
-                    <label for="to">To</label>
-                    <input class="input<?= isset($filter_errors['to']) ? ' is-invalid' : '' ?>" type="date" id="to" name="to" value="<?= e($to_text) ?>">
-                    <p class="field-error" id="error-to"><?= e($filter_errors['to'] ?? '') ?></p>
-                </div>
-<?php if ($filtering): ?>
-                <a class="btn btn-outline filters-clear" href="<?= e(voter_elections_url($tab, '', '')) ?>">Clear filters</a>
-<?php endif; ?>
-                <noscript><button class="btn btn-outline filters-clear" type="submit">Apply</button></noscript>
-            </form>
-        </div>
-
-        <section class="card list-card">
-            <nav class="tabs" aria-label="Election status">
+        <div class="elections-bar">
+            <nav class="pill-tabs" aria-label="Election status">
 <?php foreach (VOTER_TABS as $key => $label): ?>
-                <a class="tab<?= $key === $tab ? ' is-active' : '' ?>" href="<?= e(voter_elections_url($key, $from_text, $to_text)) ?>"<?= $key === $tab ? ' aria-current="page"' : '' ?>><?= e($label) ?></a>
+                <a class="pill-tab<?= $key === $tab ? ' is-active' : '' ?>" href="<?= e(voter_elections_url($key, $from_text, $to_text)) ?>"<?= $key === $tab ? ' aria-current="page"' : '' ?>><?= e($label) ?></a>
 <?php endforeach; ?>
             </nav>
+            <form class="date-filter" method="get" action="/voter/elections" data-filter-form>
+                <input type="hidden" name="tab" value="<?= e($tab) ?>">
+                <span class="date-filter-text">Filter by date.</span>
+                <label for="from">From</label>
+                <input class="input<?= isset($filter_errors['from']) ? ' is-invalid' : '' ?>" type="date" id="from" name="from" value="<?= e($from_text) ?>">
+                <label for="to">To</label>
+                <input class="input<?= isset($filter_errors['to']) ? ' is-invalid' : '' ?>" type="date" id="to" name="to" value="<?= e($to_text) ?>">
+<?php if ($filtering): ?>
+                <a class="btn btn-outline btn-sm" href="<?= e(voter_elections_url($tab, '', '')) ?>">Clear filters</a>
+<?php endif; ?>
+                <noscript><button class="btn btn-outline btn-sm" type="submit">Apply</button></noscript>
+            </form>
+        </div>
+<?php if (isset($filter_errors['from']) || isset($filter_errors['to'])): ?>
+        <p class="field-error filter-error" role="alert"><?= e($filter_errors['from'] ?? $filter_errors['to']) ?></p>
+<?php endif; ?>
+
+        <section class="card list-card list-flush">
             <div class="table-wrap">
                 <table class="list-table">
                     <thead>
@@ -130,20 +130,31 @@ $voted = $row['receipt_ref'] !== null;
 ?>
                         <tr>
                             <td><strong class="cell-title"><?= e($row['name']) ?></strong></td>
-                            <td><?= e($row['org_name']) ?></td>
+                            <td>
+                                <span class="org-cell">
+                                    <span class="org-chip">
+<?php if (!empty($row['org_logo'])): ?>
+                                        <img src="/api/file?type=logo&amp;id=<?= (int) $row['org_id'] ?>" alt="">
+<?php else: ?>
+                                        <?= e(org_initials($row['org_name'])) ?>
+<?php endif; ?>
+                                    </span>
+                                    <?= e($row['org_name']) ?>
+                                </span>
+                            </td>
                             <td><?= e(voter_day($row['start_at'])) ?> to <?= e(voter_day($row['end_at'])) ?></td>
                             <td>
 <?php if ($row['status'] === 'closed'): ?>
-                                <span class="badge badge-red">Closed</span>
+                                <?= voter_badge('closed', 'Closed') ?>
 <?php elseif ($inactive): ?>
-                                <span class="badge badge-yellow">Paused</span>
+                                <?= voter_badge('paused', 'Paused') ?>
 <?php else: ?>
-                                <span class="badge badge-green">Open</span>
+                                <?= voter_badge('open', 'Open') ?>
 <?php endif; ?>
                             </td>
                             <td>
 <?php if ($voted): ?>
-                                <span class="badge badge-green">Voted</span> <small class="receipt-small"><?= e($row['receipt_ref']) ?></small>
+                                <span class="voted-line"><?= vicon('done', 20) ?>Voted. Receipt <?= e($row['receipt_ref']) ?></span>
 <?php elseif ($row['status'] === 'open' && $inactive): ?>
                                 <span class="muted-text">Organization inactive</span>
 <?php elseif ($row['status'] === 'open' && strtotime($row['start_at']) > time()): ?>
@@ -155,7 +166,7 @@ $voted = $row['receipt_ref'] !== null;
 <?php endif; ?>
 <?php if ($row['status'] === 'closed'): ?>
 <?php if ((int) $row['results_published'] === 1): ?>
-                                <a class="btn-chip" href="/voter/results?election=<?= (int) $row['id'] ?>">View results</a>
+                                <a class="btn btn-outline btn-sm" href="/voter/results?election=<?= (int) $row['id'] ?>">View results</a>
 <?php else: ?>
                                 <span class="muted-text">Results not published</span>
 <?php endif; ?>
@@ -166,8 +177,9 @@ $voted = $row['receipt_ref'] !== null;
                     </tbody>
                 </table>
             </div>
-<?php render_pager($p, '/voter/elections', array_filter(['tab' => $tab, 'from' => $from_text, 'to' => $to_text], static fn($v) => $v !== '')); ?>
         </section>
+
+<?php render_pager($p, '/voter/elections', array_filter(['tab' => $tab, 'from' => $from_text, 'to' => $to_text], static fn($v) => $v !== '')); ?>
     </main>
 </div>
 <?php require ROOT_PATH . '/php/templates/footer.php'; ?>
