@@ -400,7 +400,7 @@ INSERT INTO users
 VALUES
 ('2026-1001', 'Leojnn', NULL, 'Sabayle', NULL, '1990-01-15', 'Purok 1', 'Barangay Sample', 'Sample City', 'Sample Province', 'Philippines', '1000', 'leojnnsabayle07@gmail.com', 'Leojnn Sabayle', '$2y$10$naffkN5f2ZpbrK03Q2XvyumJmOTe2rC1oqYYrFIYkC5XKocjAsTJ6', 'Male', 'Single', 'Administrator', NULL, 'super_admin', 'active', 1, NOW()),
 ('2026-4821', 'Unn', NULL, 'Sabayle', NULL, '2000-05-20', 'Purok 1', 'Barangay Sample', 'Sample City', 'Sample Province', 'Philippines', '1000', 'leojnnaugustmig.sabayle@csucc.edu.ph', 'Unn Sabayle', '$2y$10$0DhrppT865Wj77iDAJBkl./bgW16a/lYOYeJmTyJHuFzqwn/yaH9.', 'Male', 'Single', 'Student', NULL, 'voter', 'active', 1, NOW()),
-('2026-7305', 'Eon', NULL, 'Sabayle', NULL, '1998-11-03', 'Purok 1', 'Barangay Sample', 'Sample City', 'Sample Province', 'Philippines', '1000', 'eon.sab.02@gmail.com', 'Eon Sabayle', '$2y$10$Y5vQtWEyp4Z0.RqtiJ/ogezFCFPmL2JwPufTnO2n75WGoxJMTQ4gq', 'Male', 'Single', 'Teacher', NULL, 'voter', 'active', 1, NOW());
+('2026-7305', 'Eon', NULL, 'Sabayle', NULL, '1998-11-03', 'Purok 1', 'Barangay Sample', 'Sample City', 'Sample Province', 'Philippines', '1000', 'eon.sab.02@gmail.com', 'Eon Sabayle', '$2y$10$Y5vQtWEyp4Z0.RqtiJ/ogezFCFPmL2JwPufTnO2n75WGoxJMTQ4gq', 'Male', 'Single', 'Teacher', NULL, 'admin', 'active', 1, NOW());
 
 INSERT INTO user_answers (id_number, question_no, answer_hash) VALUES
 ('2026-1001', 1, '$2y$10$QKqVTkVTq9dCDdlpA2He4OzJix.gYxw/Rq/xiwL1bZ5ulKTbFVfIe'),
@@ -432,7 +432,7 @@ VALUES (1, 'Group', 'Group A\nGroup B\nGroup C', 1);
 -- Change the password here and in config.php.
 -- =========================================================
 
-CREATE USER IF NOT EXISTS 'elecvote_app'@'localhost' IDENTIFIED BY 'Eon$abayle_070809';
+CREATE USER IF NOT EXISTS 'elecvote_app'@'localhost' IDENTIFIED BY 'CHANGE_ME';
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON elecvote_db.users               TO 'elecvote_app'@'localhost';
 GRANT SELECT, INSERT, UPDATE, DELETE ON elecvote_db.user_answers        TO 'elecvote_app'@'localhost';
